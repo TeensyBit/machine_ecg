@@ -1,0 +1,25 @@
+Ref,Part,Value / MPN,Footprint,Qty,Shop code,Price (Rs),Status,Notes
+U1,Glyph ESP32-S3 dev board (no headers),PCB Cupid HH4-GD004,machine_ecg:GD004-Glyph-S3_M2,1,HH4-GD004,899,On board,Soldered on male pins; bolted at its 4 corner holes (H2-H5 M2); antenna over the outline notch
+U2,MPU-6050 module,GY-521 (InvenSense MPU-6050),machine_ecg:GY521_1x08_M2,1,GES013,299,On board,Top side mid-right; 8 pins + 2 M2 screws through its corner holes; AD0 to GND (I2C 0x68)
+J1,MIC pads (6 x 2.54 mm),-,Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical,-,-,-,Pads only,Solder the mic's 6-wire lead here (or a socket cut from GEC032)
+J2,TEMP pads (3 wire pads),-,Connector_Wire:SolderWire-0.25sqmm_1x03_P4.2mm_D0.65mm_OD1.7mm,-,-,-,Pads only,DS18B20 probe wires soldered in: V / D / G
+"J3, J4",5V IN + MOTOR pads (2 wire pads each),-,Connector_Wire:SolderWire-0.5sqmm_1x02_P4.6mm_D0.9mm_OD2.1mm,-,-,-,Pads only,J3 = 5 V in (pin 1 = +); J4 pin 1 -> ACS712 IP- / pin 2 <- motor -; wires from the bottom
+J5,ACS712 LEAD pads (3 wire pads),-,Connector_Wire:SolderWire-0.25sqmm_1x03_P4.2mm_D0.65mm_OD1.7mm,-,-,-,Pads only,ACS712 VCC / OUT / GND on a soldered 3-wire lead (V / O / G)
+D1,M7 diode (pack of 5),M7 / 1N4007 SMA,Diode_SMD:D_SMA_Handsoldering,1,GEE019,12,On board,2 packs bought; 1 used; 9 spare
+R1,4.7k resistor,4.7 kOhm 1/4 W axial (standing),Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical,1,-,0,NOT ORDERED,DS18B20 pull-up; buy locally
+-,2x40 male pin header,2.54 mm,-,1,GEC035,44,Assembly,Pins for U1 (28); U2 (8)
+-,ACS712T current sensor module,Allegro ACS712 breakout (check range marking: 05B / 20A / 30A),-,1,GES026,199,Off board,In the motor + wire (IP- from J4.1; IP+ to motor +); lead to J5; taped to the motor body (no mounting holes); OUT to Glyph A2 (IO2)
+-,ICS-43434 I2S mic module (no headers),PCB Cupid G-SENSE HH4-GS001,-,1,HH4-GS001,499,Off board,On a 6-wire lead soldered to J1; LR to GND (left channel)
+-,DS18B20 waterproof probe,Maxim DS18B20,-,1,GES022,249,Off board,Wires soldered to J2; tape/clamp the probe to the motor: red = VDD; yellow = DQ; black = GND
+-,600 mAh LiPo,3.7 V 1S,-,1,(Power),299,Off board,Plugs into the Glyph; CHECK connector fit
+-,BO motor (single shaft),generic BO gear motor,-,1,GEA001,129,Off board,Wires soldered to J4; fixed speed
+-,5 V USB charger + cut USB-A cable,5 V,-,1,-,0,Team-owned,Wires soldered to J3 (red = +)
+-,BO motor wheel,generic,-,1,GEA002,129,Not used,Spare (could be the rotor mass)
+-,Right-angle female header,1x06 2.54 mm,-,1,GEC032,24,Optional,Not needed since rev 8 (mic soldered on a lead); can still plug the mic into J1
+-,Right-angle 3-pin JST,JST S3B-XH-A,-,1,GEC029,14,Not used,Replaced by solder pads in rev 8
+-,2-pin screw terminal 5.0 mm,generic,-,2,(Connectors),58,Not used,Replaced by solder pads in rev 8
+H1 H6 H7,M3 screw + nut + standoff (board mounting),M3 x 10 + M3 nut + 5 mm standoff,MountingHole:MountingHole_3.2mm_M3,3,-,0,NOT ORDERED,Buy locally
+H2-H5,M2 screw + nut + spacer (Glyph),M2 x 12 + M2 nut + spacer = header height,MountingHole:MountingHole_2.2mm_M2,4,-,0,NOT ORDERED,Buy locally; through the Glyph corner holes
+U2 holes,M2 screw + nut + spacer (GY-521),M2 x 10 + M2 nut + spacer = header height,(in GY521_1x08_M2),2,-,0,NOT ORDERED,Buy locally; check the GY-521 hole positions first
+-,Delivery,-,-,1,-,99,-,
+,,,,,TOTAL,2953,,Order #1AF567D3 (16 Dec 2026): parts Rs 2854 + delivery Rs 99

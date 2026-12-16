@@ -1,0 +1,2142 @@
+(export
+	(version "E")
+	(design
+		(source "D:\\Projects\\hardware-hackathon-4-2026\\problem-4\\machine_ecg\\mech-ecg-hardware\\mech-ecg-hardware.kicad_sch")
+		(date "2026-12-16T21:40:43")
+		(tool "Eeschema 10.0.8")
+		(sheet
+			(number "1")
+			(name "/")
+			(tstamps "/")
+			(title_block
+				(title "machine_ecg - mech-ecg-hardware (order #1AF567D3 parts, off-board ACS712T current sense)")
+				(company "PCB Cupid Hardware Hackathon 4.0 - Team 53")
+				(rev "9")
+				(date "2026-12-16")
+				(source "mech-ecg-hardware.kicad_sch")
+				(comment
+					(number "1")
+					(value "")
+				)
+				(comment
+					(number "2")
+					(value "")
+				)
+				(comment
+					(number "3")
+					(value "")
+				)
+				(comment
+					(number "4")
+					(value "")
+				)
+				(comment
+					(number "5")
+					(value "")
+				)
+				(comment
+					(number "6")
+					(value "")
+				)
+				(comment
+					(number "7")
+					(value "")
+				)
+				(comment
+					(number "8")
+					(value "")
+				)
+				(comment
+					(number "9")
+					(value "")
+				)
+			)
+		)
+	)
+	(components
+		(comp
+			(ref "D1")
+			(value "M7 (1N4007 SMA)")
+			(footprint "Diode_SMD:D_SMA_Handsoldering")
+			(fields
+				(field
+					(name "MPN") "M7 / 1N4007 SMA")
+				(field
+					(name "Note") "reverse-polarity guard: motor always spins the same way")
+				(field
+					(name "Footprint") "Diode_SMD:D_SMA_Handsoldering")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "machine_ecg")
+				(part "D")
+				(description "Diode")
+			)
+			(property
+				(name "MPN")
+				(value "M7 / 1N4007 SMA")
+			)
+			(property
+				(name "Note")
+				(value "reverse-polarity guard: motor always spins the same way")
+			)
+			(property
+				(name "Sheetname")
+				(value "mech-ecg-hardware")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mech-ecg-hardware.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "diode")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "TO-???* *_Diode_* *SingleDiode* D_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "d26d2a7a-6bf9-504d-8f35-79a0bbea3139")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "H1")
+			(value "M3")
+			(footprint "MountingHole:MountingHole_3.2mm_M3")
+			(fields
+				(field
+					(name "MPN")
+				)
+				(field
+					(name "Note")
+				)
+				(field
+					(name "Footprint") "MountingHole:MountingHole_3.2mm_M3")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "machine_ecg")
+				(part "MountingHole")
+				(description "Mounting Hole without connection")
+			)
+			(property
+				(name "MPN")
+				(value "")
+			)
+			(property
+				(name "Note")
+				(value "")
+			)
+			(property
+				(name "Sheetname")
+				(value "mech-ecg-hardware")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mech-ecg-hardware.kicad_sch")
+			)
+			(property
+				(name "exclude_from_bom")
+			)
+			(property
+				(name "ki_keywords")
+				(value "mounting hole")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "MountingHole*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "37168d17-cbea-514a-a373-288d32953df5")
+			(units
+				(unit
+					(name "A")
+					(pins)
+				)
+			)
+		)
+		(comp
+			(ref "H2")
+			(value "M2")
+			(footprint "MountingHole:MountingHole_2.2mm_M2")
+			(fields
+				(field
+					(name "MPN")
+				)
+				(field
+					(name "Note")
+				)
+				(field
+					(name "Footprint") "MountingHole:MountingHole_2.2mm_M2")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "machine_ecg")
+				(part "MountingHole")
+				(description "Mounting Hole without connection")
+			)
+			(property
+				(name "MPN")
+				(value "")
+			)
+			(property
+				(name "Note")
+				(value "")
+			)
+			(property
+				(name "Sheetname")
+				(value "mech-ecg-hardware")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mech-ecg-hardware.kicad_sch")
+			)
+			(property
+				(name "exclude_from_bom")
+			)
+			(property
+				(name "ki_keywords")
+				(value "mounting hole")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "MountingHole*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "5efdc916-2f44-5a6a-9ebe-85cfb8487c2f")
+			(units
+				(unit
+					(name "A")
+					(pins)
+				)
+			)
+		)
+		(comp
+			(ref "H3")
+			(value "M2")
+			(footprint "MountingHole:MountingHole_2.2mm_M2")
+			(fields
+				(field
+					(name "MPN")
+				)
+				(field
+					(name "Note")
+				)
+				(field
+					(name "Footprint") "MountingHole:MountingHole_2.2mm_M2")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "machine_ecg")
+				(part "MountingHole")
+				(description "Mounting Hole without connection")
+			)
+			(property
+				(name "MPN")
+				(value "")
+			)
+			(property
+				(name "Note")
+				(value "")
+			)
+			(property
+				(name "Sheetname")
+				(value "mech-ecg-hardware")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mech-ecg-hardware.kicad_sch")
+			)
+			(property
+				(name "exclude_from_bom")
+			)
+			(property
+				(name "ki_keywords")
+				(value "mounting hole")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "MountingHole*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "ea300e3c-588c-5969-8383-20160724f778")
+			(units
+				(unit
+					(name "A")
+					(pins)
+				)
+			)
+		)
+		(comp
+			(ref "H4")
+			(value "M2")
+			(footprint "MountingHole:MountingHole_2.2mm_M2")
+			(fields
+				(field
+					(name "MPN")
+				)
+				(field
+					(name "Note")
+				)
+				(field
+					(name "Footprint") "MountingHole:MountingHole_2.2mm_M2")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "machine_ecg")
+				(part "MountingHole")
+				(description "Mounting Hole without connection")
+			)
+			(property
+				(name "MPN")
+				(value "")
+			)
+			(property
+				(name "Note")
+				(value "")
+			)
+			(property
+				(name "Sheetname")
+				(value "mech-ecg-hardware")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mech-ecg-hardware.kicad_sch")
+			)
+			(property
+				(name "exclude_from_bom")
+			)
+			(property
+				(name "ki_keywords")
+				(value "mounting hole")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "MountingHole*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "ec74fbf5-ae51-5d1d-9fba-f7bdc2570d20")
+			(units
+				(unit
+					(name "A")
+					(pins)
+				)
+			)
+		)
+		(comp
+			(ref "H5")
+			(value "M2")
+			(footprint "MountingHole:MountingHole_2.2mm_M2")
+			(fields
+				(field
+					(name "MPN")
+				)
+				(field
+					(name "Note")
+				)
+				(field
+					(name "Footprint") "MountingHole:MountingHole_2.2mm_M2")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "machine_ecg")
+				(part "MountingHole")
+				(description "Mounting Hole without connection")
+			)
+			(property
+				(name "MPN")
+				(value "")
+			)
+			(property
+				(name "Note")
+				(value "")
+			)
+			(property
+				(name "Sheetname")
+				(value "mech-ecg-hardware")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mech-ecg-hardware.kicad_sch")
+			)
+			(property
+				(name "exclude_from_bom")
+			)
+			(property
+				(name "ki_keywords")
+				(value "mounting hole")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "MountingHole*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "7feff27a-0e62-502f-ba3f-df2ed3ce78a7")
+			(units
+				(unit
+					(name "A")
+					(pins)
+				)
+			)
+		)
+		(comp
+			(ref "H6")
+			(value "M3")
+			(footprint "MountingHole:MountingHole_3.2mm_M3")
+			(fields
+				(field
+					(name "MPN")
+				)
+				(field
+					(name "Note")
+				)
+				(field
+					(name "Footprint") "MountingHole:MountingHole_3.2mm_M3")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "machine_ecg")
+				(part "MountingHole")
+				(description "Mounting Hole without connection")
+			)
+			(property
+				(name "MPN")
+				(value "")
+			)
+			(property
+				(name "Note")
+				(value "")
+			)
+			(property
+				(name "Sheetname")
+				(value "mech-ecg-hardware")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mech-ecg-hardware.kicad_sch")
+			)
+			(property
+				(name "exclude_from_bom")
+			)
+			(property
+				(name "ki_keywords")
+				(value "mounting hole")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "MountingHole*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "8d7a993a-73e6-5554-9097-b7eed9fd44f3")
+			(units
+				(unit
+					(name "A")
+					(pins)
+				)
+			)
+		)
+		(comp
+			(ref "H7")
+			(value "M3")
+			(footprint "MountingHole:MountingHole_3.2mm_M3")
+			(fields
+				(field
+					(name "MPN")
+				)
+				(field
+					(name "Note")
+				)
+				(field
+					(name "Footprint") "MountingHole:MountingHole_3.2mm_M3")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "machine_ecg")
+				(part "MountingHole")
+				(description "Mounting Hole without connection")
+			)
+			(property
+				(name "MPN")
+				(value "")
+			)
+			(property
+				(name "Note")
+				(value "")
+			)
+			(property
+				(name "Sheetname")
+				(value "mech-ecg-hardware")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mech-ecg-hardware.kicad_sch")
+			)
+			(property
+				(name "exclude_from_bom")
+			)
+			(property
+				(name "ki_keywords")
+				(value "mounting hole")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "MountingHole*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "be08be26-50fa-5ad1-a26c-8f55b1f1c54b")
+			(units
+				(unit
+					(name "A")
+					(pins)
+				)
+			)
+		)
+		(comp
+			(ref "J1")
+			(value "MIC (ICS-43434 G-SENSE)")
+			(footprint "Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical")
+			(fields
+				(field
+					(name "MPN") "TDK ICS-43434 on G-SENSE 1ch (HH4-GS001)")
+				(field
+					(name "Note") "off-board mic breakout: 6 plated 2.54 mm pads - solder a 6-wire lead to the motor (or a straight socket/header); LR=GND -> left channel")
+				(field
+					(name "Footprint") "Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "pcbcupid")
+				(part "Gsense-1CH-MIC")
+				(description "")
+			)
+			(property
+				(name "MPN")
+				(value "TDK ICS-43434 on G-SENSE 1ch (HH4-GS001)")
+			)
+			(property
+				(name "Note")
+				(value "off-board mic breakout: 6 plated 2.54 mm pads - solder a 6-wire lead to the motor (or a straight socket/header); LR=GND -> left channel")
+			)
+			(property
+				(name "Sheetname")
+				(value "mech-ecg-hardware")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mech-ecg-hardware.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "7022500c-d2f7-5048-8ed1-c174b16b0f3a")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "6")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J2")
+			(value "TEMP DS18B20 (VDD, DQ, GND)")
+			(footprint "Connector_Wire:SolderWire-0.25sqmm_1x03_P4.2mm_D0.65mm_OD1.7mm")
+			(fields
+				(field
+					(name "MPN") "solder pads (no connector)")
+				(field
+					(name "Note") "off-board waterproof probe wires soldered straight in (tape/clamp the probe to the motor): red=VDD, yellow=DQ, black=GND")
+				(field
+					(name "Footprint") "Connector_Wire:SolderWire-0.25sqmm_1x03_P4.2mm_D0.65mm_OD1.7mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "machine_ecg")
+				(part "Conn_01x03")
+				(description "Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)")
+			)
+			(property
+				(name "MPN")
+				(value "solder pads (no connector)")
+			)
+			(property
+				(name "Note")
+				(value "off-board waterproof probe wires soldered straight in (tape/clamp the probe to the motor): red=VDD, yellow=DQ, black=GND")
+			)
+			(property
+				(name "Sheetname")
+				(value "mech-ecg-hardware")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mech-ecg-hardware.kicad_sch")
+			)
+			(property
+				(name "exclude_from_bom")
+			)
+			(property
+				(name "ki_keywords")
+				(value "connector")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Connector*:*_1x??_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "9283b2aa-a30a-589e-a111-bd21de5abf59")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J3")
+			(value "RIG 5V IN")
+			(footprint "Connector_Wire:SolderWire-0.5sqmm_1x02_P4.6mm_D0.9mm_OD2.1mm")
+			(fields
+				(field
+					(name "MPN") "solder pads (no connector)")
+				(field
+					(name "Note") "from the team 5 V USB charger (cut USB-A cable), wires soldered in from the bottom: red=pin 1, black=pin 2")
+				(field
+					(name "Footprint") "Connector_Wire:SolderWire-0.5sqmm_1x02_P4.6mm_D0.9mm_OD2.1mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "machine_ecg")
+				(part "Conn_01x02")
+				(description "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+			)
+			(property
+				(name "MPN")
+				(value "solder pads (no connector)")
+			)
+			(property
+				(name "Note")
+				(value "from the team 5 V USB charger (cut USB-A cable), wires soldered in from the bottom: red=pin 1, black=pin 2")
+			)
+			(property
+				(name "Sheetname")
+				(value "mech-ecg-hardware")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mech-ecg-hardware.kicad_sch")
+			)
+			(property
+				(name "exclude_from_bom")
+			)
+			(property
+				(name "ki_keywords")
+				(value "connector")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Connector*:*_1x??_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "110c0b81-d551-58b9-ac39-5dd814d551c5")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J4")
+			(value "MOTOR (via ACS712)")
+			(footprint "Connector_Wire:SolderWire-0.5sqmm_1x02_P4.6mm_D0.9mm_OD2.1mm")
+			(fields
+				(field
+					(name "MPN") "solder pads (no connector)")
+				(field
+					(name "Note") "pin 1 -> off-board ACS712 IP- (its IP+ -> motor +); pin 2 <- motor -. Wires soldered in from the bottom (fixed speed, no driver ordered)")
+				(field
+					(name "Footprint") "Connector_Wire:SolderWire-0.5sqmm_1x02_P4.6mm_D0.9mm_OD2.1mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "machine_ecg")
+				(part "Conn_01x02")
+				(description "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+			)
+			(property
+				(name "MPN")
+				(value "solder pads (no connector)")
+			)
+			(property
+				(name "Note")
+				(value "pin 1 -> off-board ACS712 IP- (its IP+ -> motor +); pin 2 <- motor -. Wires soldered in from the bottom (fixed speed, no driver ordered)")
+			)
+			(property
+				(name "Sheetname")
+				(value "mech-ecg-hardware")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mech-ecg-hardware.kicad_sch")
+			)
+			(property
+				(name "exclude_from_bom")
+			)
+			(property
+				(name "ki_keywords")
+				(value "connector")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Connector*:*_1x??_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "9ed0e0f6-880a-50a4-b232-5960504aee34")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "J5")
+			(value "ACS712 LEAD (VCC, OUT, GND)")
+			(footprint "Connector_Wire:SolderWire-0.25sqmm_1x03_P4.2mm_D0.65mm_OD1.7mm")
+			(fields
+				(field
+					(name "MPN") "solder pads (no connector)")
+				(field
+					(name "Note") "off-board ACS712T module (GES026) on a soldered 3-wire lead, taped to the motor body (it has no mounting holes). Current enters IP-, so OUT falls below VCC/2 (<=2.6 V, ADC safe)")
+				(field
+					(name "Footprint") "Connector_Wire:SolderWire-0.25sqmm_1x03_P4.2mm_D0.65mm_OD1.7mm")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "machine_ecg")
+				(part "Conn_01x03")
+				(description "Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)")
+			)
+			(property
+				(name "MPN")
+				(value "solder pads (no connector)")
+			)
+			(property
+				(name "Note")
+				(value "off-board ACS712T module (GES026) on a soldered 3-wire lead, taped to the motor body (it has no mounting holes). Current enters IP-, so OUT falls below VCC/2 (<=2.6 V, ADC safe)")
+			)
+			(property
+				(name "Sheetname")
+				(value "mech-ecg-hardware")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mech-ecg-hardware.kicad_sch")
+			)
+			(property
+				(name "exclude_from_bom")
+			)
+			(property
+				(name "ki_keywords")
+				(value "connector")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "Connector*:*_1x??_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "f1454358-7b34-5ab6-bdcf-e9cafa348525")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "R1")
+			(value "4.7k")
+			(footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical")
+			(fields
+				(field
+					(name "MPN") "4.7 kOhm 1/4 W axial")
+				(field
+					(name "Note") "NOT IN ORDER #1AF567D3 - source locally (1-Wire pull-up)")
+				(field
+					(name "Footprint") "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "machine_ecg")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "MPN")
+				(value "4.7 kOhm 1/4 W axial")
+			)
+			(property
+				(name "Note")
+				(value "NOT IN ORDER #1AF567D3 - source locally (1-Wire pull-up)")
+			)
+			(property
+				(name "Sheetname")
+				(value "mech-ecg-hardware")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mech-ecg-hardware.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "8abf436a-ae14-559c-8aa6-f5d3a8432992")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U1")
+			(value "Glyph ESP32-S3 (HH4-GD004)")
+			(footprint "machine_ecg:GD004-Glyph-S3_M2")
+			(fields
+				(field
+					(name "MPN") "PCB Cupid HH4-GD004")
+				(field
+					(name "Note") "soldered on 2.54 mm male pins cut from the 2x40 header")
+				(field
+					(name "Footprint") "machine_ecg:GD004-Glyph-S3_M2")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "machine_ecg")
+				(part "GD004-Glyph-S3")
+				(description "")
+			)
+			(property
+				(name "MPN")
+				(value "PCB Cupid HH4-GD004")
+			)
+			(property
+				(name "Note")
+				(value "soldered on 2.54 mm male pins cut from the 2x40 header")
+			)
+			(property
+				(name "Sheetname")
+				(value "mech-ecg-hardware")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mech-ecg-hardware.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "b6b2c8cf-8a58-5a1d-8675-9a4184d4aeeb")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "6")
+						)
+						(pin
+							(num "7")
+						)
+						(pin
+							(num "8")
+						)
+						(pin
+							(num "9")
+						)
+						(pin
+							(num "10")
+						)
+						(pin
+							(num "11")
+						)
+						(pin
+							(num "12")
+						)
+						(pin
+							(num "13")
+						)
+						(pin
+							(num "14")
+						)
+						(pin
+							(num "15")
+						)
+						(pin
+							(num "17")
+						)
+						(pin
+							(num "18")
+						)
+						(pin
+							(num "19")
+						)
+						(pin
+							(num "20")
+						)
+						(pin
+							(num "21")
+						)
+						(pin
+							(num "22")
+						)
+						(pin
+							(num "23")
+						)
+						(pin
+							(num "24")
+						)
+						(pin
+							(num "25")
+						)
+						(pin
+							(num "26")
+						)
+						(pin
+							(num "27")
+						)
+						(pin
+							(num "28")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "16")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "4")
+						)
+					)
+				)
+			)
+		)
+		(comp
+			(ref "U2")
+			(value "GY-521 MPU-6050")
+			(footprint "machine_ecg:GY521_1x08_M2")
+			(fields
+				(field
+					(name "MPN") "InvenSense MPU-6050 on GY-521")
+				(field
+					(name "Note") "top side, clear of the Glyph; 8 pins + 2 M2 screws through its corner holes (rigid). AD0 tied low -> I2C 0x68; board has its own 4.7k I2C pull-ups")
+				(field
+					(name "Footprint") "machine_ecg:GY521_1x08_M2")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(libsource
+				(lib "machine_ecg")
+				(part "GY-521_MPU6050")
+				(description "MPU-6050 breakout GY-521 (shop GES013)")
+			)
+			(property
+				(name "MPN")
+				(value "InvenSense MPU-6050 on GY-521")
+			)
+			(property
+				(name "Note")
+				(value "top side, clear of the Glyph; 8 pins + 2 M2 screws through its corner holes (rigid). AD0 tied low -> I2C 0x68; board has its own 4.7k I2C pull-ups")
+			)
+			(property
+				(name "Sheetname")
+				(value "mech-ecg-hardware")
+			)
+			(property
+				(name "Sheetfile")
+				(value "mech-ecg-hardware.kicad_sch")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "ab8bcd48-b4ec-5132-9458-2adf7953f0d1")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+						(pin
+							(num "3")
+						)
+						(pin
+							(num "4")
+						)
+						(pin
+							(num "5")
+						)
+						(pin
+							(num "6")
+						)
+						(pin
+							(num "7")
+						)
+						(pin
+							(num "8")
+						)
+					)
+				)
+			)
+		)
+	)
+	(groups)
+	(variants)
+	(libparts
+		(libpart
+			(lib "machine_ecg")
+			(part "Conn_01x02")
+			(description "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+			(footprints
+				(fp "Connector*:*_1x??_*")
+			)
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "Conn_01x02")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "Pin_1")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "Pin_2")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "machine_ecg")
+			(part "Conn_01x03")
+			(description "Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)")
+			(footprints
+				(fp "Connector*:*_1x??_*")
+			)
+			(fields
+				(field
+					(name "Reference") "J")
+				(field
+					(name "Value") "Conn_01x03")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "Pin_1")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "Pin_2")
+					(type "passive")
+				)
+				(pin
+					(num "3")
+					(name "Pin_3")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "machine_ecg")
+			(part "D")
+			(description "Diode")
+			(footprints
+				(fp "TO-???*")
+				(fp "*_Diode_*")
+				(fp "*SingleDiode*")
+				(fp "D_*")
+			)
+			(fields
+				(field
+					(name "Reference") "D")
+				(field
+					(name "Value") "D")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Diode")
+				(field
+					(name "Sim.Device") "D")
+				(field
+					(name "Sim.Pins") "1=K 2=A")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "K")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "A")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "machine_ecg")
+			(part "GD004-Glyph-S3")
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "GD004-Glyph-S3")
+				(field
+					(name "Footprint") "machine_ecg:GD004-Glyph-S3")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "RESET")
+					(type "bidirectional")
+				)
+				(pin
+					(num "2")
+					(name "+3.3V")
+					(type "power_in")
+				)
+				(pin
+					(num "3")
+					(name "+3.3V")
+					(type "power_in")
+				)
+				(pin
+					(num "4")
+					(name "GND")
+					(type "power_in")
+				)
+				(pin
+					(num "5")
+					(name "D13")
+					(type "bidirectional")
+				)
+				(pin
+					(num "6")
+					(name "D14")
+					(type "bidirectional")
+				)
+				(pin
+					(num "7")
+					(name "D15")
+					(type "bidirectional")
+				)
+				(pin
+					(num "8")
+					(name "D16")
+					(type "bidirectional")
+				)
+				(pin
+					(num "9")
+					(name "D17")
+					(type "bidirectional")
+				)
+				(pin
+					(num "10")
+					(name "D18")
+					(type "bidirectional")
+				)
+				(pin
+					(num "11")
+					(name "SCK")
+					(type "bidirectional")
+				)
+				(pin
+					(num "12")
+					(name "MOSI")
+					(type "bidirectional")
+				)
+				(pin
+					(num "13")
+					(name "MISO")
+					(type "bidirectional")
+				)
+				(pin
+					(num "14")
+					(name "uRx")
+					(type "bidirectional")
+				)
+				(pin
+					(num "15")
+					(name "uTx")
+					(type "bidirectional")
+				)
+				(pin
+					(num "16")
+					(name "GND")
+					(type "power_in")
+				)
+				(pin
+					(num "17")
+					(name "+BATT")
+					(type "bidirectional")
+				)
+				(pin
+					(num "18")
+					(name "EN")
+					(type "input")
+				)
+				(pin
+					(num "19")
+					(name "VBUS")
+					(type "bidirectional")
+				)
+				(pin
+					(num "20")
+					(name "D10")
+					(type "bidirectional")
+				)
+				(pin
+					(num "21")
+					(name "D9")
+					(type "bidirectional")
+				)
+				(pin
+					(num "22")
+					(name "D8")
+					(type "bidirectional")
+				)
+				(pin
+					(num "23")
+					(name "D7")
+					(type "bidirectional")
+				)
+				(pin
+					(num "24")
+					(name "D6")
+					(type "bidirectional")
+				)
+				(pin
+					(num "25")
+					(name "D2")
+					(type "bidirectional")
+				)
+				(pin
+					(num "26")
+					(name "D1{slash}BATT_MSR")
+					(type "bidirectional")
+				)
+				(pin
+					(num "27")
+					(name "SDA")
+					(type "bidirectional")
+				)
+				(pin
+					(num "28")
+					(name "SCL")
+					(type "bidirectional")
+				)
+			)
+		)
+		(libpart
+			(lib "machine_ecg")
+			(part "GY-521_MPU6050")
+			(description "MPU-6050 breakout GY-521 (shop GES013)")
+			(fields
+				(field
+					(name "Reference") "U")
+				(field
+					(name "Value") "GY-521_MPU6050")
+				(field
+					(name "Footprint") "machine_ecg:GY521_1x08")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "MPU-6050 breakout GY-521 (shop GES013)")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "VCC")
+					(type "power_in")
+				)
+				(pin
+					(num "2")
+					(name "GND")
+					(type "power_in")
+				)
+				(pin
+					(num "3")
+					(name "SCL")
+					(type "passive")
+				)
+				(pin
+					(num "4")
+					(name "SDA")
+					(type "passive")
+				)
+				(pin
+					(num "5")
+					(name "XDA")
+					(type "passive")
+				)
+				(pin
+					(num "6")
+					(name "XCL")
+					(type "passive")
+				)
+				(pin
+					(num "7")
+					(name "AD0")
+					(type "passive")
+				)
+				(pin
+					(num "8")
+					(name "INT")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "machine_ecg")
+			(part "MountingHole")
+			(description "Mounting Hole without connection")
+			(footprints
+				(fp "MountingHole*")
+			)
+			(fields
+				(field
+					(name "Reference") "H")
+				(field
+					(name "Value") "MountingHole")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Mounting Hole without connection")
+			)
+		)
+		(libpart
+			(lib "machine_ecg")
+			(part "R")
+			(description "Resistor")
+			(footprints
+				(fp "R_*")
+			)
+			(fields
+				(field
+					(name "Reference") "R")
+				(field
+					(name "Value") "R")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Resistor")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "pcbcupid")
+			(part "Gsense-1CH-MIC")
+			(fields
+				(field
+					(name "Reference") "U4")
+				(field
+					(name "Value") "~")
+				(field
+					(name "Footprint") "mic:CH1_mic_footprint")
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description")
+				)
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "3.3V")
+					(type "power_in")
+				)
+				(pin
+					(num "2")
+					(name "SCK")
+					(type "bidirectional")
+				)
+				(pin
+					(num "3")
+					(name "SD")
+					(type "bidirectional")
+				)
+				(pin
+					(num "4")
+					(name "WS")
+					(type "bidirectional")
+				)
+				(pin
+					(num "5")
+					(name "LR")
+					(type "bidirectional")
+				)
+				(pin
+					(num "6")
+					(name "GND")
+					(type "power_in")
+				)
+			)
+		)
+	)
+	(libraries
+		(library
+			(logical "machine_ecg")
+			(uri "${KIPRJMOD}/lib/machine_ecg.kicad_sym")
+		)
+		(library
+			(logical "pcbcupid")
+			(uri "${KIPRJMOD}/lib/pcbcupid/Gsense-1ch-mic.kicad_sym")
+		)
+	)
+	(nets
+		(net
+			(code "1")
+			(name "+3V3")
+			(class "Supply")
+			(node
+				(ref "J1")
+				(pin "1")
+				(pinfunction "3.3V_1")
+				(pintype "power_in")
+			)
+			(node
+				(ref "J2")
+				(pin "1")
+				(pinfunction "Pin_1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "R1")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "2")
+				(pinfunction "+3.3V_2")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U1")
+				(pin "3")
+				(pinfunction "+3.3V_3")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U2")
+				(pin "1")
+				(pinfunction "VCC_1")
+				(pintype "power_in")
+			)
+		)
+		(net
+			(code "2")
+			(name "/I2C_SCL")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "28")
+				(pinfunction "SCL_28")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "U2")
+				(pin "3")
+				(pinfunction "SCL_3")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "3")
+			(name "/I2C_SDA")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "27")
+				(pinfunction "SDA_27")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "U2")
+				(pin "4")
+				(pinfunction "SDA_4")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "4")
+			(name "/I2S_SCK")
+			(class "Default")
+			(node
+				(ref "J1")
+				(pin "2")
+				(pinfunction "SCK_2")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "U1")
+				(pin "7")
+				(pinfunction "D15_7")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "5")
+			(name "/I2S_SD")
+			(class "Default")
+			(node
+				(ref "J1")
+				(pin "3")
+				(pinfunction "SD_3")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "U1")
+				(pin "9")
+				(pinfunction "D17_9")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "6")
+			(name "/I2S_WS")
+			(class "Default")
+			(node
+				(ref "J1")
+				(pin "4")
+				(pinfunction "WS_4")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "U1")
+				(pin "8")
+				(pinfunction "D16_8")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "7")
+			(name "/ISENSE")
+			(class "Default")
+			(node
+				(ref "J5")
+				(pin "2")
+				(pinfunction "Pin_2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "25")
+				(pinfunction "D2_25")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "8")
+			(name "/MOT_D")
+			(class "Power")
+			(node
+				(ref "D1")
+				(pin "1")
+				(pinfunction "K_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J4")
+				(pin "1")
+				(pinfunction "Pin_1_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "9")
+			(name "/MPU_INT")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "22")
+				(pinfunction "D8_22")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "U2")
+				(pin "8")
+				(pinfunction "INT_8")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "10")
+			(name "/OW_DQ")
+			(class "Default")
+			(node
+				(ref "J2")
+				(pin "2")
+				(pinfunction "Pin_2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R1")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "10")
+				(pinfunction "D18_10")
+				(pintype "bidirectional")
+			)
+		)
+		(net
+			(code "11")
+			(name "/VM_IN")
+			(class "Power")
+			(node
+				(ref "D1")
+				(pin "2")
+				(pinfunction "A_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J3")
+				(pin "1")
+				(pinfunction "Pin_1_1")
+				(pintype "passive")
+			)
+			(node
+				(ref "J5")
+				(pin "1")
+				(pinfunction "Pin_1_1")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "12")
+			(name "GND")
+			(class "Power")
+			(node
+				(ref "J1")
+				(pin "5")
+				(pinfunction "LR_5")
+				(pintype "bidirectional")
+			)
+			(node
+				(ref "J1")
+				(pin "6")
+				(pinfunction "GND_6")
+				(pintype "power_in")
+			)
+			(node
+				(ref "J2")
+				(pin "3")
+				(pinfunction "Pin_3_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "J3")
+				(pin "2")
+				(pinfunction "Pin_2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J4")
+				(pin "2")
+				(pinfunction "Pin_2_2")
+				(pintype "passive")
+			)
+			(node
+				(ref "J5")
+				(pin "3")
+				(pinfunction "Pin_3_3")
+				(pintype "passive")
+			)
+			(node
+				(ref "U1")
+				(pin "16")
+				(pinfunction "GND_16")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U1")
+				(pin "4")
+				(pinfunction "GND_4")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U2")
+				(pin "2")
+				(pinfunction "GND_2")
+				(pintype "power_in")
+			)
+			(node
+				(ref "U2")
+				(pin "7")
+				(pinfunction "AD0_7")
+				(pintype "passive")
+			)
+		)
+		(net
+			(code "13")
+			(name "unconnected-(U1-+BATT-Pad17)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "17")
+				(pinfunction "+BATT_17")
+				(pintype "bidirectional+no_connect")
+			)
+		)
+		(net
+			(code "14")
+			(name "unconnected-(U1-D1{slash}BATT_MSR-Pad26)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "26")
+				(pinfunction "D1{slash}BATT_MSR_26")
+				(pintype "bidirectional+no_connect")
+			)
+		)
+		(net
+			(code "15")
+			(name "unconnected-(U1-D6-Pad24)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "24")
+				(pinfunction "D6_24")
+				(pintype "bidirectional+no_connect")
+			)
+		)
+		(net
+			(code "16")
+			(name "unconnected-(U1-D7-Pad23)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "23")
+				(pinfunction "D7_23")
+				(pintype "bidirectional+no_connect")
+			)
+		)
+		(net
+			(code "17")
+			(name "unconnected-(U1-D9-Pad21)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "21")
+				(pinfunction "D9_21")
+				(pintype "bidirectional+no_connect")
+			)
+		)
+		(net
+			(code "18")
+			(name "unconnected-(U1-D10-Pad20)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "20")
+				(pinfunction "D10_20")
+				(pintype "bidirectional+no_connect")
+			)
+		)
+		(net
+			(code "19")
+			(name "unconnected-(U1-D13-Pad5)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "5")
+				(pinfunction "D13_5")
+				(pintype "bidirectional+no_connect")
+			)
+		)
+		(net
+			(code "20")
+			(name "unconnected-(U1-D14-Pad6)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "6")
+				(pinfunction "D14_6")
+				(pintype "bidirectional+no_connect")
+			)
+		)
+		(net
+			(code "21")
+			(name "unconnected-(U1-EN-Pad18)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "18")
+				(pinfunction "EN_18")
+				(pintype "input+no_connect")
+			)
+		)
+		(net
+			(code "22")
+			(name "unconnected-(U1-MISO-Pad13)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "13")
+				(pinfunction "MISO_13")
+				(pintype "bidirectional+no_connect")
+			)
+		)
+		(net
+			(code "23")
+			(name "unconnected-(U1-MOSI-Pad12)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "12")
+				(pinfunction "MOSI_12")
+				(pintype "bidirectional+no_connect")
+			)
+		)
+		(net
+			(code "24")
+			(name "unconnected-(U1-RESET-Pad1)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "1")
+				(pinfunction "RESET_1")
+				(pintype "bidirectional+no_connect")
+			)
+		)
+		(net
+			(code "25")
+			(name "unconnected-(U1-SCK-Pad11)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "11")
+				(pinfunction "SCK_11")
+				(pintype "bidirectional+no_connect")
+			)
+		)
+		(net
+			(code "26")
+			(name "unconnected-(U1-VBUS-Pad19)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "19")
+				(pinfunction "VBUS_19")
+				(pintype "bidirectional+no_connect")
+			)
+		)
+		(net
+			(code "27")
+			(name "unconnected-(U1-uRx-Pad14)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "14")
+				(pinfunction "uRx_14")
+				(pintype "bidirectional+no_connect")
+			)
+		)
+		(net
+			(code "28")
+			(name "unconnected-(U1-uTx-Pad15)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "15")
+				(pinfunction "uTx_15")
+				(pintype "bidirectional+no_connect")
+			)
+		)
+		(net
+			(code "29")
+			(name "unconnected-(U2-XCL-Pad6)")
+			(class "Default")
+			(node
+				(ref "U2")
+				(pin "6")
+				(pinfunction "XCL_6")
+				(pintype "passive+no_connect")
+			)
+		)
+		(net
+			(code "30")
+			(name "unconnected-(U2-XDA-Pad5)")
+			(class "Default")
+			(node
+				(ref "U2")
+				(pin "5")
+				(pinfunction "XDA_5")
+				(pintype "passive+no_connect")
+			)
+		)
+	)
+)

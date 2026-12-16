@@ -3,4 +3,15 @@ __pycache__/
 .DS_Store
 sim/out/
 docs/datasheets/
-hardware_v4_backup/
+
+# KiCad local state
+*.lck
+fp-info-cache
+*-backups/
+
+# KiCad local history (its own git repo)
+.history/
+
+# Per-user KiCad view state and Office lock files
+*.kicad_prl
+~$*
