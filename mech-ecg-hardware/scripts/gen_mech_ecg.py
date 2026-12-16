@@ -3,10 +3,12 @@
 Run with KiCad's bundled python (it needs pcbnew):
     "<KiCad>/bin/python.exe" mech-ecg-hardware/scripts/gen_mech_ecg.py
 
-Steps: schematic (.kicad_sch)  ->  kicad-cli netlist  ->  board (.kicad_pcb, placed)  ->  [--route: Specctra DSN ->
-FreeRouting -> SES re-import -> zone fill]  ->  ERC + DRC reports.
-The project file (.kicad_pro) is left alone; KiCad fills in its own defaults.
---route needs the FreeRouting CLI: set FREEROUTING to freerouting-cli.exe (github.com/freerouting/freerouting, v2.6.0).
+Steps: schematic check  ->  kicad-cli netlist  ->  board (.kicad_pcb: placed AND routed from ROUTES/VIAS below, zones
+filled)  ->  net classes into .kicad_pro  ->  ERC + DRC reports.
+Since rev 10 the schematic layout is the user's (hand-arranged): the generator does NOT rewrite it. It exports the
+netlist and checks every pin against C below (the electrical spec) and stops on any difference. Change nets in the
+schematic and in C together. --rebuild-sch regenerates the schematic from C (this DISCARDS the hand layout).
+--route additionally runs FreeRouting (FREEROUTING = freerouting-cli.exe v2.6.0) for anything ROUTES leaves open.
 """
 import os, sys, uuid, math, json, subprocess
 
@@ -47,13 +49,19 @@ def add(ref, sym, val, fp, x, y, rot, pins, mpn='', note='', bom=True, exact=Fal
                   rot=rot, pins=pins, mpn=mpn, note=note, bom=bom)
 
 
-# Glyph pad -> net (v5 map: IO4 SDA, IO5 SCL, IO8 INT, IO15/16/17 I2S, IO18 1-Wire; rev7 added IO2 = A2 (ADC1_CH1) ISENSE)
+# Glyph pad -> net. Pad label Dn = GPIOn. Rev 11 pin map (any GPIO works for I2C/I2S/1-Wire on the S3 GPIO matrix),
+# chosen so that no track has to pass between two header pins:
+#  right row: the GY-521 header lines up with Glyph pads 3-10 at the same 2.54 mm pitch: 3V3, GND, SCL (D13), SDA (D14)
+#  are straight 7.6 mm tracks; INT (D15, pad 7) jogs up inside the channel to MPU pin 8; I2S on the pads above it
+#  (SCK D16, SD D17, WS D18) fans out over the MPU's top end to the mic pads.
+#  left row: the two lowest GPIOs, ISENSE on D10 (GPIO10 = ADC1_CH9; ADC2 is unusable with the radio on) and 1-Wire on
+#  D9, leave inward under the Glyph and exit past the end of the left row (no pins in the way).
 add('U1', 'machine_ecg:GD004-Glyph-S3', 'Glyph ESP32-S3 (HH4-GD004)', 'machine_ecg:GD004-Glyph-S3_M2', 110, 130, 0, {
     '1': 'NC', '2': '+3V3', '3': '+3V3', '4': 'GND', '16': 'GND',
-    '5': 'NC', '6': 'NC', '7': 'I2S_SCK', '8': 'I2S_WS', '9': 'I2S_SD', '10': 'OW_DQ',
+    '5': 'I2C_SCL', '6': 'I2C_SDA', '7': 'MPU_INT', '8': 'I2S_SCK', '9': 'I2S_SD', '10': 'I2S_WS',
     '11': 'NC', '12': 'NC', '13': 'NC', '14': 'NC', '15': 'NC',
-    '17': 'NC', '18': 'NC', '19': 'NC', '20': 'NC', '21': 'NC', '22': 'MPU_INT',
-    '23': 'NC', '24': 'NC', '25': 'ISENSE', '26': 'NC', '27': 'I2C_SDA', '28': 'I2C_SCL'},
+    '17': 'NC', '18': 'NC', '19': 'NC', '20': 'ISENSE', '21': 'OW_DQ', '22': 'NC',
+    '23': 'NC', '24': 'NC', '25': 'NC', '26': 'NC', '27': 'NC', '28': 'NC'},
     mpn='PCB Cupid HH4-GD004', note='soldered on 2.54 mm male pins cut from the 2x40 header')
 add('U2', 'machine_ecg:GY-521_MPU6050', 'GY-521 MPU-6050', 'machine_ecg:GY521_1x08_M2', 215, 45, 0, {
     '1': '+3V3', '2': 'GND', '3': 'I2C_SCL', '4': 'I2C_SDA', '5': 'NC', '6': 'NC', '7': 'GND', '8': 'MPU_INT'},
@@ -80,49 +88,109 @@ add('H1', 'machine_ecg:MountingHole', 'M3', 'MountingHole:MountingHole_3.2mm_M3'
 for i, (val, fp) in enumerate([('M2', 'MountingHole:MountingHole_2.2mm_M2')] * 4 + [('M3', 'MountingHole:MountingHole_3.2mm_M3')] * 2):
     add('H%d' % (i + 2), 'machine_ecg:MountingHole', val, fp, 30.48 + 11.43 * (i + 1), 274.32, 0, {}, bom=False, exact=True)
 
-# board placement: ref -> (x, y, rot[, 'B']) in KiCad board mm; 'B' = bottom side. Board ~40.5 x 62.5 mm (rev 9).
-# Left column: Glyph (antenna up, USB-C down) held by 4 x M2 at its own corner holes (H2-H5). Antenna end sits over a
-# notch in the outline between the two top hole ears. Right column, top to bottom: TEMP pads + R1 (low, next to the
-# antenna end), MIC pads, MPU (GY-521, 2 x M2 + 8 pins, mid-board, away from the motor wiring), ACS712 lead pads.
-# Bottom strip (USB end): D1 + 5V IN / MOTOR pads, the only motor-current copper, as far from the MPU as possible.
-# Main board mounting: 3 x M3 (H1 top right, H6 bottom right, H7 bottom left).
-BX0, BY0, BX1, BY1 = 100.0, 97.5, 140.5, 160.0
+# board placement: ref -> (x, y, rot[, 'B']) in KiCad board mm; 'B' = bottom side.
+# Rev 11: board 45.5 x 62.5 mm (rev 10 outline). Rule (user, rev 11): no track ever passes between two pins of a
+# header/pad row (etching defects -> shorts), and every track takes the shortest path its pads allow.
+#  Left: Glyph (antenna up over the notch, USB-C down), 4 x M2 at its corner holes (H2-H5).
+#  Right channel: GY-521 pins 8..1 face Glyph pads 10..3 (straight I2C/3V3/GND, INT jogs up inside the channel);
+#  I2S fans up over the MPU's top end to the MIC pads (J1) right above it; 3V3 to J1 runs under the GY-521 body.
+#  Under the Glyph's USB end, row A: ACS712 lead (J5) and TEMP probe (J2 + R1), fed by ISENSE / 1-Wire that leave the
+#  left pad row inward and exit below its last pin between the M2 holes H4/H5.
+#  Bottom edge, row B: the motor loop in one straight line, 5V IN (J3) -> D1 -> MOTOR (J4); its return current runs in
+#  the B.Cu plane right under it. Main mounting: 3 x M3 (H1, H6, H7).
+BX0, BY0, BX1, BY1 = 100.0, 97.5, 145.5, 160.0
 # outline polygon (clockwise) with fillet radius per vertex; the notch frees the board from under the antenna
 OUTLINE = [((100.0, 97.5), 3.0), ((106.0, 97.5), 0.0), ((106.0, 102.8), 0.0), ((118.0, 102.8), 0.0), ((118.0, 97.5), 0.0),
-           ((140.5, 97.5), 3.0), ((140.5, 160.0), 3.0), ((100.0, 160.0), 3.0)]
+           ((145.5, 97.5), 3.0), ((145.5, 160.0), 3.0), ((100.0, 160.0), 3.0)]
 P = {
-    'U1': (112.0, 123.0, 90),        # Glyph: pads 1-16 on the right (x 122.2), 17-28 on the left (x 101.8); antenna up
+    'U1': (112.0, 123.0, 90),        # Glyph: pads 1-16 on the right (x 122.17, pad 1 at the bottom), 17-28 on the left
     'H2': (103.0, 100.12, 0),        # Glyph antenna-end corner holes (placed by hand in rev 8m, kept)
     'H3': (120.91, 100.15, 0),
     'H4': (103.13, 145.86, 0),       # Glyph USB-end corner holes
     'H5': (120.92, 145.80, 0),
-    'J2': (125.6, 100.5, 270),       # TEMP probe pads (VDD, DQ, GND), top to bottom
-    'R1': (129.8, 100.5, 270),       # DS18B20 pull-up (NOT in the order), standing
-    'H1': (136.5, 101.5, 0),         # M3 main
-    'J1': (125.8, 113.2, 90),        # MIC: 6 pads in a row, pin 1 left
-    'U2': (132.1, 127.2, 90),        # GY-521: pins on the left (x 125.8), its 2 M2 holes on the right (x 137.6)
-    'J5': (125.9, 141.3, 0),         # ACS712 lead: VCC, OUT, GND left to right
-    'D1': (113.0, 151.5, 180),       # M7: anode (VM_IN) left toward J3, cathode right toward J4
-    'J3': (109.0, 157.6, 0),         # 5V IN pads: pin 1 (+) left
-    'J4': (124.4, 157.6, 180),       # MOTOR pads: pin 1 (to ACS IP-) right, pin 2 (motor -) left
-    'H6': (136.5, 156.5, 0),         # M3 main
+    'H1': (141.5, 101.5, 0),         # M3 main
+    'J1': (138.36, 114.3, 270),      # MIC pads in a row over the MPU's top end: GND, GND, WS, SD, SCK, 3V3 left to right
+    'U2': (136.1, 128.09, 90),       # GY-521: pins 8..1 at x 129.8 on the Glyph pad 10..3 rows; 2 M2 holes at x 141.6
+    'J5': (111.2, 150.5, 180),       # ACS712 lead (row A): GND, OUT, VCC left to right
+    'J2': (123.8, 150.5, 180),       # TEMP probe (row A): GND, DQ, VDD left to right
+    'R1': (122.14, 154.0, 180),      # DS18B20 pull-up (NOT in the order), standing, under J2: DQ pad left, 3V3 pad right
+    'J3': (113.6, 157.6, 180),       # 5V IN (row B): pin 2 (-) left, pin 1 (+) right
+    'D1': (120.1, 157.6, 180),       # M7: anode (VM_IN) left, cathode right
+    'J4': (127.1, 157.6, 0),         # MOTOR (row B): pin 1 (to ACS IP-) left, pin 2 (motor -) right
+    'H6': (141.5, 156.5, 0),         # M3 main
     'H7': (103.5, 156.5, 0),         # M3 main
 }
 ANTENNA = (100.0, 97.0, 124.0, 102.8)    # no copper/pour under the Glyph antenna end (ends just before pads 16/28)
-# net classes (mm): track width, clearance. Motor current (<~1 A) runs on Power; GND is the pour on both layers.
-NETCLASSES = {'Power': (0.8, 0.25, ['/VM_IN', '/MOT_D', 'GND']), 'Supply': (0.4, 0.2, ['+3V3'])}
+# no tracks/vias under screw heads, nuts and standoffs: M3 r 3.5 mm, M2 r 2.5 mm around each hole (pour allowed)
+HOLE_KEEPOUT = {'M3': 3.5, 'M2': 2.5}
+# net classes (mm): track width, clearance. Motor current (<~1 A) on Power and +3V3 on Supply, both 1.0 mm (user, rev 9m). GND is the B.Cu
+# plane (unbroken: no signal is routed on B.Cu) plus the F.Cu pour.
+NETCLASSES = {'Power': (1.0, 0.25, ['/VM_IN', '/MOT_D', 'GND']), 'Supply': (1.0, 0.2, ['+3V3'])}
+DEFAULT_W = 0.25                          # signal tracks (DFM margin over the 0.127 mm fab minimum)
+TRACK_PRESETS = [0.25, 0.3, 0.4, 0.5, 1.0]
+# Routes: (net, width, [(x, y), ...]) on F.Cu, ends on pad centres, 45-degree corners. Every signal is on F.Cu over
+# the unbroken B.Cu ground plane; no signal vias; no track between two pins of a row (rev 11 rule).
+W, PW, SW = DEFAULT_W, 1.0, 1.0           # +3V3 at 1.0 mm (user, rev 9m hand routing)
+ROUTES = [
+    # MPU: straight 7.6 mm tracks pad -> pin across the channel
+    ('+3V3', SW, [(122.17, 136.98), (129.8, 136.98)]),
+    ('GND', 0.5, [(122.17, 134.44), (129.8, 134.44)]),
+    ('/I2C_SCL', W, [(122.17, 131.9), (129.8, 131.9)]),
+    ('/I2C_SDA', W, [(122.17, 129.36), (129.8, 129.36)]),
+    # INT: pad 7 -> up inside the channel (right of the I2S lanes) -> MPU pin 8
+    ('/MPU_INT', W, [(122.17, 126.82), (126.1, 126.82), (126.6, 126.32), (126.6, 119.7), (127.1, 119.2), (129.8, 119.2)]),
+    # I2S: pads 8/9/10 -> nested lanes up the channel -> over the MPU's top end (above pin 8) -> up into the MIC pads
+    ('/I2S_SCK', W, [(122.17, 124.28), (125.0, 124.28), (125.5, 123.78), (125.5, 118.1), (126.0, 117.6),
+                     (135.32, 117.6), (135.82, 117.1), (135.82, 114.3)]),
+    ('/I2S_SD', W, [(122.17, 121.74), (124.2, 121.74), (124.7, 121.24), (124.7, 117.3), (125.2, 116.8),
+                    (132.78, 116.8), (133.28, 116.3), (133.28, 114.3)]),
+    ('/I2S_WS', W, [(122.17, 119.2), (123.4, 119.2), (123.9, 118.7), (123.9, 116.5), (124.4, 116.0),
+                    (130.24, 116.0), (130.74, 115.5), (130.74, 114.3)]),
+    # 3V3 to the MIC: MPU pin 1 -> under the GY-521 body (between its pins and its M2 holes) -> J1 pin 1
+    ('+3V3', SW, [(129.8, 136.98), (136.66, 136.98), (137.66, 135.98), (137.66, 115.0), (138.36, 114.3)]),
+    # 3V3 to TEMP: Glyph pad 2 (tied to pad 3 along the row) -> down right of H5 -> J2 VDD -> R1
+    ('+3V3', SW, [(122.17, 136.98), (122.17, 139.52)]),
+    ('+3V3', SW, [(122.17, 139.52), (123.6, 139.52), (124.6, 140.52), (124.6, 149.7), (123.8, 150.5)]),
+    ('+3V3', SW, [(123.8, 150.5), (123.8, 152.34), (122.14, 154.0)]),
+    # ACS712 output: pad 20 (D10) inward, down under the Glyph, out below the left row, into J5 OUT
+    ('/ISENSE', W, [(101.84, 124.3), (103.4, 124.3), (103.9, 124.8), (103.9, 139.9), (107.0, 143.0), (107.0, 150.5)]),
+    # 1-Wire: pad 21 (D9) inward, a parallel lane 2 mm right of ISENSE, over row A to J2 DQ, on to R1
+    ('/OW_DQ', W, [(101.84, 121.76), (105.4, 121.76), (105.9, 122.26), (105.9, 138.6), (109.4, 142.1), (109.4, 148.4),
+                   (109.9, 148.9), (119.1, 148.9), (119.6, 149.4), (119.6, 150.5)]),
+    ('/OW_DQ', W, [(119.6, 150.5), (119.6, 154.0)]),
+    # motor loop along the bottom edge: J3+ -> D1 -> J4+ (return J4- -> J3- through the GND planes right under it)
+    ('/VM_IN', PW, [(113.6, 157.6), (117.6, 157.6)]),
+    ('/MOT_D', PW, [(122.6, 157.6), (127.1, 157.6)]),
+    # ACS712 supply (5 V, ~10 mA) from J3+ up to J5 VCC
+    ('/VM_IN', PW, [(113.6, 157.6), (113.6, 152.9), (111.2, 150.5)]),
+]
+# GND stitching vias (0.6 / 0.3 mm): tie F.Cu pour islands to the B.Cu plane
+VIAS = [(125.98, 130.63), (124.6, 125.55), (123.9, 123.0),         # channel guards: SDA|SCL, SCK|INT, SD|SCK
+        (134.55, 115.6), (132.0, 115.4),                              # between the I2S verticals under the MIC pads
+        (104.9, 128.0), (104.9, 132.5), (104.9, 137.0),               # guard row between ISENSE and 1-Wire
+        (110.0, 107.4), (110.0, 118.6), (115.6, 132.4), (117.0, 112.0), (114.0, 141.5), (108.2, 145.5),
+        (128.0, 104.0), (136.0, 108.0), (143.4, 110.0),
+        (128.0, 145.0), (134.0, 147.4), (139.4, 145.0), (143.4, 141.5), (136.5, 152.0),
+        # edge fence (1.3 mm inside the outline, ~4 mm pitch) + 6 mm interior grid, rev 11 stitching
+        (107.30, 104.10), (110.00, 104.10), (114.00, 104.10), (118.00, 104.10), (126.17, 98.80), (130.25, 98.80),
+        (134.33, 98.80), (144.20, 112.61), (144.20, 116.64), (144.20, 124.71), (144.20, 128.75), (144.20, 132.79),
+        (144.20, 144.89), (144.20, 148.93), (144.20, 152.96), (134.60, 158.70), (110.90, 158.70), (101.30, 148.93),
+        (101.30, 140.86), (101.30, 136.82), (109.00, 112.50), (109.00, 124.50), (109.00, 130.50), (109.00, 136.50),
+        (109.00, 154.50), (115.00, 118.50), (115.00, 124.50), (115.00, 136.50), (115.00, 148.50), (127.00, 112.50),
+        (127.00, 154.50), (133.00, 118.50), (133.00, 124.50), (133.00, 130.50), (133.00, 142.50), (133.00, 154.50)]
 # (text, x, y, size[, side, angle])  side 'B' = bottom silk (mirrored); the wire pads are soldered from the bottom
-LABELS = [('TEMP', 127.9, 106.6, 0.8, 'F', 90), ('MIC', 132.6, 110.9, 0.8), ('ACS712', 130.1, 144.0, 0.8),
-          ('+5V  -', 111.3, 154.9, 0.8), ('-  MOT  +', 122.1, 154.9, 0.8),
-          ('+5V  -', 111.3, 154.9, 0.8, 'B'), ('-  MOT  +', 122.1, 154.9, 0.8, 'B'),
-          ('V', 127.5, 100.5, 0.8, 'B'), ('D', 127.5, 104.7, 0.8, 'B'), ('G', 127.5, 108.9, 0.8, 'B'),
-          ('V', 125.8, 111.0, 0.8, 'B'), ('C', 128.34, 111.0, 0.8, 'B'), ('D', 130.88, 111.0, 0.8, 'B'),
-          ('W', 133.42, 111.0, 0.8, 'B'), ('G', 135.96, 111.0, 0.8, 'B'), ('G', 138.5, 111.0, 0.8, 'B'),
-          ('V', 125.9, 143.6, 0.8, 'B'), ('O', 130.1, 143.6, 0.8, 'B'), ('G', 134.3, 143.6, 0.8, 'B'),
-          ('ACS712', 130.1, 145.3, 0.8, 'B'), ('MIC', 132.6, 109.4, 0.8, 'B'),
-          ('machine_ecg T53 rev9', 112.0, 123.0, 0.9, 'B', 90)]
-REFPOS = {'J3': (106.0, 151.5), 'J4': (128.6, 157.6), 'U2': (134.6, 127.2), 'D1': (120.0, 151.5), 'J5': (138.2, 141.3),
-          'J1': (138.4, 109.6), 'J2': (131.6, 107.6), 'R1': (131.6, 105.0)}
+LABELS = [('MIC', 132.0, 112.2, 0.8), ('MIC', 132.0, 112.2, 0.8, 'B'),
+          ('TEMP', 129.4, 150.5, 0.8), ('TEMP', 129.4, 150.5, 0.8, 'B'),
+          ('ACS712', 108.6, 152.5, 0.8), ('ACS712', 108.6, 153.5, 0.8, 'B'),
+          ('-  +5V', 111.3, 155.3, 0.8), ('+  MOT  -', 129.4, 155.3, 0.8),
+          ('-  +5V', 111.3, 155.3, 0.8, 'B'), ('+  MOT  -', 129.4, 155.3, 0.8, 'B'),
+          ('G', 125.66, 116.2, 0.8, 'B'), ('G', 128.2, 116.2, 0.8, 'B'), ('W', 130.74, 116.2, 0.8, 'B'),
+          ('D', 133.28, 116.2, 0.8, 'B'), ('C', 135.82, 116.2, 0.8, 'B'), ('V', 138.36, 116.2, 0.8, 'B'),
+          ('G', 102.8, 152.3, 0.8, 'B'), ('O', 107.0, 152.3, 0.8, 'B'), ('V', 111.2, 152.3, 0.8, 'B'),
+          ('G', 115.4, 152.3, 0.8, 'B'), ('D', 119.6, 152.3, 0.8, 'B'), ('V', 123.8, 152.3, 0.8, 'B'),
+          ('machine_ecg T53 rev11', 112.0, 123.0, 0.9, 'B', 90)]
+REFPOS = {'J3': (110.2, 153.9), 'J4': (134.2, 157.6), 'U2': (136.1, 128.09), 'D1': (116.4, 154.6), 'J5': (103.6, 152.6),
+          'J1': (141.3, 114.3), 'J2': (126.4, 150.5), 'R1': (125.0, 154.0)}
 
 
 # ============================ SCHEMATIC ============================
@@ -294,7 +362,7 @@ def build_sch():
 \t(title_block
 \t\t(title "machine_ecg - mech-ecg-hardware (order #1AF567D3 parts, off-board ACS712T current sense)")
 \t\t(date "2026-12-16")
-\t\t(rev "9")
+\t\t(rev "11")
 \t\t(company "PCB Cupid Hardware Hackathon 4.0 - Team 53")
 \t)
 \t(lib_symbols
@@ -406,26 +474,52 @@ def build_pcb():
     for lab in LABELS:
         silk(*lab)
 
-    # ground zone (both layers)
+    # ground pours on both layers, following the board outline (the fill keeps its edge clearance); B.Cu stays an
+    # unbroken plane because no signal is routed on B.Cu
     for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
         z = pcbnew.ZONE(board)
-        z.SetLayer(layer); z.SetNet(netobj['GND']); z.SetLocalClearance(FromMM(0.4))
+        z.SetLayer(layer); z.SetNet(netobj['GND']); z.SetLocalClearance(FromMM(0.3))
         z.SetMinThickness(FromMM(0.25)); z.SetIsFilled(False)
         z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL)
+        z.SetThermalReliefGap(FromMM(0.4)); z.SetThermalReliefSpokeWidth(FromMM(0.5))
         o = z.Outline(); o.NewOutline()
-        for px, py in [(x0 + 0.5, y0 + 0.5), (x1 - 0.5, y0 + 0.5), (x1 - 0.5, y1 - 0.5), (x0 + 0.5, y1 - 0.5)]:
+        for (px, py), _ in OUTLINE:
             o.Append(FromMM(px), FromMM(py))
         board.Add(z)
 
-    ka = pcbnew.ZONE(board)
-    ka.SetIsRuleArea(True); ka.SetLayerSet(pcbnew.LSET.AllCuMask())
-    ka.SetDoNotAllowTracks(True); ka.SetDoNotAllowVias(True); ka.SetDoNotAllowZoneFills(True)
-    ka.SetDoNotAllowPads(False); ka.SetDoNotAllowFootprints(False); ka.SetZoneName('ANTENNA_KEEPOUT')
-    o = ka.Outline(); o.NewOutline()
+    def rule_area(name, pts, layers=None, fills=False):
+        ka = pcbnew.ZONE(board)
+        ka.SetIsRuleArea(True); ka.SetLayerSet(layers or pcbnew.LSET.AllCuMask())
+        ka.SetDoNotAllowTracks(True); ka.SetDoNotAllowVias(True); ka.SetDoNotAllowZoneFills(not fills)
+        ka.SetDoNotAllowPads(False); ka.SetDoNotAllowFootprints(False); ka.SetZoneName(name)
+        o = ka.Outline(); o.NewOutline()
+        for px, py in pts:
+            o.Append(FromMM(px), FromMM(py))
+        board.Add(ka)
+
     ax0, ay0, ax1, ay1 = ANTENNA
-    for px, py in [(ax0, ay0), (ax1, ay0), (ax1, ay1), (ax0, ay1)]:
-        o.Append(FromMM(px), FromMM(py))
-    board.Add(ka)
+    rule_area('ANTENNA_KEEPOUT', [(ax0, ay0), (ax1, ay0), (ax1, ay1), (ax0, ay1)])
+    # hardware keep-outs: no tracks/vias under screw heads, nuts, standoffs (GND pour allowed)
+    holes = [(fp.GetReference(), fp.GetValue(), fp.GetPosition()) for fp in board.GetFootprints() if fp.GetReference().startswith('H')]
+    holes += [('U2', 'M2', pad.GetPosition()) for pad in board.FindFootprintByReference('U2').Pads()
+              if pad.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH]
+    for ref, val, pos in holes:
+        r, cx, cy = HOLE_KEEPOUT[val], pcbnew.ToMM(pos.x), pcbnew.ToMM(pos.y)
+        rule_area('HOLE_%s_%s' % (ref, val), [(cx + r * math.cos(math.radians(a)), cy + r * math.sin(math.radians(a)))
+                                              for a in range(0, 360, 15)], fills=True)
+
+    # tracks and vias (F.Cu only for signals)
+    for net_name, w, pts in ROUTES:
+        for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+            t = pcbnew.PCB_TRACK(board)
+            t.SetStart(VECTOR2I(FromMM(ax), FromMM(ay))); t.SetEnd(VECTOR2I(FromMM(bx), FromMM(by)))
+            t.SetWidth(FromMM(w)); t.SetLayer(pcbnew.F_Cu); t.SetNet(netobj[net_name])
+            board.Add(t)
+    for vx, vy in VIAS:
+        v = pcbnew.PCB_VIA(board)
+        v.SetPosition(VECTOR2I(FromMM(vx), FromMM(vy)))
+        v.SetWidth(FromMM(0.6)); v.SetDrill(FromMM(0.3)); v.SetNet(netobj['GND'])
+        board.Add(v)
 
     ds = board.GetDesignSettings()
     ds.SetCopperLayerCount(2)
@@ -438,8 +532,9 @@ def build_pcb():
         for m in members:
             ns.SetNetclassPatternAssignment(m, cname)
     ns.RecomputeEffectiveNetclasses()
+    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     pcbnew.SaveBoard(PCB, board)
-    print('board:', PCB)
+    print('board:', PCB, '-', sum(1 for t in board.GetTracks()), 'track/via items')
 
 
 def sync_netclasses():
@@ -449,15 +544,42 @@ def sync_netclasses():
     nset = j.setdefault('net_settings', {})
     classes = [c for c in nset.get('classes', []) if c.get('name') == 'Default']
     base = classes[0] if classes else {'name': 'Default', 'track_width': 0.2, 'clearance': 0.2, 'via_diameter': 0.6, 'via_drill': 0.3}
+    base.update(track_width=DEFAULT_W, clearance=0.2, via_diameter=0.6, via_drill=0.3)
+    if not classes:
+        classes.append(base)
     for i, (cname, (w, clr, members)) in enumerate(NETCLASSES.items()):
         c = dict(base, name=cname, track_width=w, clearance=clr, via_diameter=0.8, via_drill=0.4, priority=i)
         classes.append(c)
     nset['classes'] = classes
     nset['netclass_patterns'] = [{'netclass': cname, 'pattern': m} for cname, (_, _, ms) in NETCLASSES.items() for m in ms]
     # rev 9: nothing sits under the Glyph any more -> a PTH inside another part's courtyard is an error again
-    sev = j.setdefault('board', {}).setdefault('design_settings', {}).setdefault('rule_severities', {})
+    dset = j.setdefault('board', {}).setdefault('design_settings', {})
+    sev = dset.setdefault('rule_severities', {})
     sev['pth_inside_courtyard'] = 'error'
-    json.dump(j, open(pro, 'w'), indent=2)
+    # track-width presets (user added 0.3 / 1.0 in rev 9m) and the via size; KiCad's first row (0) = "use net class"
+    dset['track_widths'] = [0.0] + TRACK_PRESETS
+    dset['via_dimensions'] = [{'diameter': 0.0, 'drill': 0.0}, {'diameter': 0.6, 'drill': 0.3}]
+    tmp = pro + '.tmp'
+    with open(tmp, 'w') as f:
+        json.dump(j, f, indent=2)
+    os.replace(tmp, pro)
+
+
+def check_sch():
+    """The schematic is hand-laid (user-owned): check its netlist against C instead of rewriting it."""
+    net = parse(open(NET).read())
+    got = {}
+    for n in find(find1(net, 'nets'), 'net'):
+        name = str(find1(n, 'name')[1]).lstrip('/')
+        for x in find(n, 'node'):
+            got[(str(find1(x, 'ref')[1]), str(find1(x, 'pin')[1]))] = 'NC' if name.startswith('unconnected') else name
+    want = {(ref, pin): netn for ref, c in C.items() for pin, netn in c['pins'].items()}
+    bad = sorted(k for k in set(got) | set(want) if got.get(k, 'NC') != want.get(k, 'NC'))
+    for k in bad:
+        print('  %s.%s: schematic %s, spec %s' % (k[0], k[1], got.get(k, '-'), want.get(k, '-')))
+    if bad:
+        raise SystemExit('schematic and C (gen_mech_ecg.py) disagree on %d pins: fix one of them' % len(bad))
+    print('schematic nets match the spec (%d pins)' % len(want))
 
 
 def route():
@@ -493,8 +615,10 @@ def run(args):
 
 if __name__ == '__main__':
     os.makedirs(os.path.join(PRJ, 'out'), exist_ok=True)
-    build_sch()
+    if '--rebuild-sch' in sys.argv or not os.path.exists(SCH):
+        build_sch()
     run([CLI, 'sch', 'export', 'netlist', '--format', 'kicadsexpr', '-o', NET, SCH])
+    check_sch()
     run([CLI, 'sch', 'erc', '--format', 'json', '--severity-all', '-o', os.path.join(PRJ, 'out', 'erc.json'), SCH])
     if '--sch-only' not in sys.argv:
         build_pcb()

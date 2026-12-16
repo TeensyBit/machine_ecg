@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "D:\\Projects\\hardware-hackathon-4-2026\\problem-4\\machine_ecg\\mech-ecg-hardware\\mech-ecg-hardware.kicad_sch")
-		(date "2026-12-16T21:40:43")
+		(date "2026-12-17T00:09:40")
 		(tool "Eeschema 10.0.8")
 		(sheet
 			(number "1")
@@ -11,7 +11,7 @@
 			(title_block
 				(title "machine_ecg - mech-ecg-hardware (order #1AF567D3 parts, off-board ACS712T current sense)")
 				(company "PCB Cupid Hardware Hackathon 4.0 - Team 53")
-				(rev "9")
+				(rev "11")
 				(date "2026-12-16")
 				(source "mech-ecg-hardware.kicad_sch")
 				(comment
@@ -1700,8 +1700,8 @@
 			(class "Default")
 			(node
 				(ref "U1")
-				(pin "28")
-				(pinfunction "SCL_28")
+				(pin "5")
+				(pinfunction "D13_5")
 				(pintype "bidirectional")
 			)
 			(node
@@ -1717,8 +1717,8 @@
 			(class "Default")
 			(node
 				(ref "U1")
-				(pin "27")
-				(pinfunction "SDA_27")
+				(pin "6")
+				(pinfunction "D14_6")
 				(pintype "bidirectional")
 			)
 			(node
@@ -1740,8 +1740,8 @@
 			)
 			(node
 				(ref "U1")
-				(pin "7")
-				(pinfunction "D15_7")
+				(pin "8")
+				(pinfunction "D16_8")
 				(pintype "bidirectional")
 			)
 		)
@@ -1774,8 +1774,8 @@
 			)
 			(node
 				(ref "U1")
-				(pin "8")
-				(pinfunction "D16_8")
+				(pin "10")
+				(pinfunction "D18_10")
 				(pintype "bidirectional")
 			)
 		)
@@ -1791,8 +1791,8 @@
 			)
 			(node
 				(ref "U1")
-				(pin "25")
-				(pinfunction "D2_25")
+				(pin "20")
+				(pinfunction "D10_20")
 				(pintype "bidirectional")
 			)
 		)
@@ -1819,8 +1819,8 @@
 			(class "Default")
 			(node
 				(ref "U1")
-				(pin "22")
-				(pinfunction "D8_22")
+				(pin "7")
+				(pinfunction "D15_7")
 				(pintype "bidirectional")
 			)
 			(node
@@ -1847,8 +1847,8 @@
 			)
 			(node
 				(ref "U1")
-				(pin "10")
-				(pinfunction "D18_10")
+				(pin "21")
+				(pinfunction "D9_21")
 				(pintype "bidirectional")
 			)
 		)
@@ -1964,6 +1964,17 @@
 		)
 		(net
 			(code "15")
+			(name "unconnected-(U1-D2-Pad25)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "25")
+				(pinfunction "D2_25")
+				(pintype "bidirectional+no_connect")
+			)
+		)
+		(net
+			(code "16")
 			(name "unconnected-(U1-D6-Pad24)")
 			(class "Default")
 			(node
@@ -1974,7 +1985,7 @@
 			)
 		)
 		(net
-			(code "16")
+			(code "17")
 			(name "unconnected-(U1-D7-Pad23)")
 			(class "Default")
 			(node
@@ -1985,51 +1996,18 @@
 			)
 		)
 		(net
-			(code "17")
-			(name "unconnected-(U1-D9-Pad21)")
-			(class "Default")
-			(node
-				(ref "U1")
-				(pin "21")
-				(pinfunction "D9_21")
-				(pintype "bidirectional+no_connect")
-			)
-		)
-		(net
 			(code "18")
-			(name "unconnected-(U1-D10-Pad20)")
+			(name "unconnected-(U1-D8-Pad22)")
 			(class "Default")
 			(node
 				(ref "U1")
-				(pin "20")
-				(pinfunction "D10_20")
+				(pin "22")
+				(pinfunction "D8_22")
 				(pintype "bidirectional+no_connect")
 			)
 		)
 		(net
 			(code "19")
-			(name "unconnected-(U1-D13-Pad5)")
-			(class "Default")
-			(node
-				(ref "U1")
-				(pin "5")
-				(pinfunction "D13_5")
-				(pintype "bidirectional+no_connect")
-			)
-		)
-		(net
-			(code "20")
-			(name "unconnected-(U1-D14-Pad6)")
-			(class "Default")
-			(node
-				(ref "U1")
-				(pin "6")
-				(pinfunction "D14_6")
-				(pintype "bidirectional+no_connect")
-			)
-		)
-		(net
-			(code "21")
 			(name "unconnected-(U1-EN-Pad18)")
 			(class "Default")
 			(node
@@ -2040,7 +2018,7 @@
 			)
 		)
 		(net
-			(code "22")
+			(code "20")
 			(name "unconnected-(U1-MISO-Pad13)")
 			(class "Default")
 			(node
@@ -2051,7 +2029,7 @@
 			)
 		)
 		(net
-			(code "23")
+			(code "21")
 			(name "unconnected-(U1-MOSI-Pad12)")
 			(class "Default")
 			(node
@@ -2062,7 +2040,7 @@
 			)
 		)
 		(net
-			(code "24")
+			(code "22")
 			(name "unconnected-(U1-RESET-Pad1)")
 			(class "Default")
 			(node
@@ -2073,13 +2051,35 @@
 			)
 		)
 		(net
-			(code "25")
+			(code "23")
 			(name "unconnected-(U1-SCK-Pad11)")
 			(class "Default")
 			(node
 				(ref "U1")
 				(pin "11")
 				(pinfunction "SCK_11")
+				(pintype "bidirectional+no_connect")
+			)
+		)
+		(net
+			(code "24")
+			(name "unconnected-(U1-SCL-Pad28)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "28")
+				(pinfunction "SCL_28")
+				(pintype "bidirectional+no_connect")
+			)
+		)
+		(net
+			(code "25")
+			(name "unconnected-(U1-SDA-Pad27)")
+			(class "Default")
+			(node
+				(ref "U1")
+				(pin "27")
+				(pinfunction "SDA_27")
 				(pintype "bidirectional+no_connect")
 			)
 		)

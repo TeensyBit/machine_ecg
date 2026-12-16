@@ -1,7 +1,7 @@
 {
     "$schema": "https://schemas.kicad.org/drc.v1.json",
     "coordinate_units": "mm",
-    "date": "2026-12-16T21:41:01",
+    "date": "2026-12-17T00:34:17",
     "ignored_checks": [
         {
             "description": "Footprint has no courtyard defined",
@@ -29,153 +29,33 @@
         "warning",
         "exclusion"
     ],
-    "kicad_version": "10.0.8",
+    "kicad_version": "10.0.6",
     "schematic_parity": [],
     "source": "mech-ecg-hardware.kicad_pcb",
     "unconnected_items": [],
     "violations": [
         {
-            "description": "Silkscreen clipped by board edge",
+            "description": "Silkscreen clearance",
             "items": [
                 {
-                    "description": "Segment on Edge.Cuts",
+                    "description": "Segment of J1 on F.Silkscreen",
                     "pos": {
-                        "x": 106.0,
-                        "y": 97.5
+                        "x": 139.08,
+                        "y": 111.83
                     },
-                    "uuid": "7013722a-0bfc-4584-8749-8f64cad81b80"
+                    "uuid": "1be662d0-a486-4c69-8909-189241d406e9"
                 },
                 {
-                    "description": "Segment of U1 on F.Silkscreen",
+                    "description": "PCB text 'MIC' on F.Silkscreen",
                     "pos": {
-                        "x": 103.161042,
-                        "y": 97.58201
+                        "x": 132.0,
+                        "y": 112.2
                     },
-                    "uuid": "3f4e9799-5970-4a11-8764-e3c783f0d465"
+                    "uuid": "ea127150-8d18-4c22-92a8-e36b2c369320"
                 }
             ],
             "severity": "warning",
-            "type": "silk_edge_clearance"
-        },
-        {
-            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)",
-            "items": [
-                {
-                    "description": "Footprint text of U2 (INT)",
-                    "pos": {
-                        "x": 127.8,
-                        "y": 118.31
-                    },
-                    "uuid": "c06817ce-7965-4fca-886c-f219513fc62b"
-                }
-            ],
-            "severity": "warning",
-            "type": "text_height"
-        },
-        {
-            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)",
-            "items": [
-                {
-                    "description": "Footprint text of U2 (AD0)",
-                    "pos": {
-                        "x": 127.8,
-                        "y": 120.85
-                    },
-                    "uuid": "21aa33eb-afb2-4209-8339-d08a7b31911f"
-                }
-            ],
-            "severity": "warning",
-            "type": "text_height"
-        },
-        {
-            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)",
-            "items": [
-                {
-                    "description": "Footprint text of U2 (XCL)",
-                    "pos": {
-                        "x": 127.8,
-                        "y": 123.39
-                    },
-                    "uuid": "8981e4a9-5dfc-4390-91d1-2c73f75e2df1"
-                }
-            ],
-            "severity": "warning",
-            "type": "text_height"
-        },
-        {
-            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)",
-            "items": [
-                {
-                    "description": "Footprint text of U2 (XDA)",
-                    "pos": {
-                        "x": 127.8,
-                        "y": 125.93
-                    },
-                    "uuid": "3db0d9e7-4b2c-47bc-9293-602e54015ccc"
-                }
-            ],
-            "severity": "warning",
-            "type": "text_height"
-        },
-        {
-            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)",
-            "items": [
-                {
-                    "description": "Footprint text of U2 (SDA)",
-                    "pos": {
-                        "x": 127.8,
-                        "y": 128.47
-                    },
-                    "uuid": "d33a061b-2939-4d90-9ea2-99f050a4c0ac"
-                }
-            ],
-            "severity": "warning",
-            "type": "text_height"
-        },
-        {
-            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)",
-            "items": [
-                {
-                    "description": "Footprint text of U2 (SCL)",
-                    "pos": {
-                        "x": 127.8,
-                        "y": 131.01
-                    },
-                    "uuid": "89b87b58-ecb8-4f77-8809-0f076db3f478"
-                }
-            ],
-            "severity": "warning",
-            "type": "text_height"
-        },
-        {
-            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)",
-            "items": [
-                {
-                    "description": "Footprint text of U2 (GND)",
-                    "pos": {
-                        "x": 127.8,
-                        "y": 133.55
-                    },
-                    "uuid": "8c02319b-3ab8-46d1-ac87-d5c55b83a042"
-                }
-            ],
-            "severity": "warning",
-            "type": "text_height"
-        },
-        {
-            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)",
-            "items": [
-                {
-                    "description": "Footprint text of U2 (VCC)",
-                    "pos": {
-                        "x": 127.8,
-                        "y": 136.09
-                    },
-                    "uuid": "43359db4-1e5f-4ca8-8892-4f18f3a36bae"
-                }
-            ],
-            "severity": "warning",
-            "type": "text_height"
+            "type": "silk_overlap"
         }
     ]
 }
