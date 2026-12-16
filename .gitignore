@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.DS_Store
+sim/out/
+docs/datasheets/
+hardware_v4_backup/

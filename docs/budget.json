@@ -1,0 +1,86 @@
+{
+  "components_shop": {
+    "cap_rs": 5000,
+    "planned_rs": 4579,
+    "headroom_rs": 421,
+    "lines": 40
+  },
+  "pcb_fab": {
+    "cap_rs": 2000,
+    "planned_rs": 1200,
+    "headroom_rs": 800,
+    "basis": "plan estimate Rs 600-1000 + shipping/GST; not a quote"
+  },
+  "workshop": {
+    "cap_rs": 2000,
+    "planned_rs": 1000,
+    "headroom_rs": 1000,
+    "basis": "85 g x Rs 8/g + Rs 150 setup = Rs 830, plus reprint reserve to Rs 1,000; per-gram rate unconfirmed",
+    "shop_stated_shared_cap_rs": 3000
+  },
+  "outside_parts": {
+    "low_rs": 1730,
+    "high_rs": 2630,
+    "items": [
+      {
+        "item": "Table fan (demo machine)",
+        "low_rs": 1200,
+        "high_rs": 2000,
+        "type": "outside"
+      },
+      {
+        "item": "SCT-013-000 split-core CT, 100A:50mA",
+        "low_rs": 350,
+        "high_rs": 450,
+        "type": "outside"
+      },
+      {
+        "item": "CT pigtail (3-pin plug+socket 1 m ext., made by a qualified person)",
+        "low_rs": 150,
+        "high_rs": 150,
+        "type": "outside"
+      },
+      {
+        "item": "CR1220 coin cell for RTC (optional)",
+        "low_rs": 30,
+        "high_rs": 30,
+        "type": "outside"
+      },
+      {
+        "item": "microSD card >= 4 GB",
+        "low_rs": 0,
+        "high_rs": 0,
+        "type": "team-owned"
+      },
+      {
+        "item": "5 V USB charger + USB-C data cable",
+        "low_rs": 0,
+        "high_rs": 0,
+        "type": "team-owned"
+      }
+    ],
+    "fallback_only_not_in_totals": [
+      {
+        "item": "INA219 module (fallback only)",
+        "rs": 150
+      },
+      {
+        "item": "12 V DC fan (fallback only)",
+        "rs": 400
+      },
+      {
+        "item": "GEP019 12 V 2 A adapter (shop, fallback only)",
+        "rs": 299
+      }
+    ]
+  },
+  "grand_total_within_caps": {
+    "planned_rs": 6779,
+    "caps_rs": 9000,
+    "headroom_rs": 2221
+  },
+  "fallback_shop_adapter_effect": {
+    "components_if_GEP019_added_rs": 4878,
+    "still_under_cap": true
+  }
+}

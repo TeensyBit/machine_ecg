@@ -1,0 +1,210 @@
+{
+  "project": "machine_ecg",
+  "date": "2026-12-16",
+  "scale": "1-10",
+  "evidence_status": "scored on BUILD_PLAN v1; sim/, hardware/pcb, cad/ outputs not present at scoring time",
+  "axes": [
+    {
+      "name": "Feasibility",
+      "score": 6.5,
+      "score_rounded": 6.5,
+      "subcriteria": [
+        {
+          "name": "Parts available in shop",
+          "weight": 0.2,
+          "score": 8,
+          "evidence": "BUILD_PLAN section 3: all but CT, fan, coin cell are shop codes",
+          "pending": "plan"
+        },
+        {
+          "name": "Budget (components 4,579/5,000; PCB 1,200/2,000; print ~1,000/2,000)",
+          "weight": 0.15,
+          "score": 8,
+          "evidence": "BUILD_PLAN section 4; outside parts Rs 2,000-2,600 are uncapped but real",
+          "pending": "plan; exact totals pending docs/budget.csv (S1)"
+        },
+        {
+          "name": "Schedule: 3.5 days, Gerbers due 17 Dec noon, PCB arrival and upload portal unconfirmed",
+          "weight": 0.25,
+          "score": 5,
+          "evidence": "BUILD_PLAN sections 6, 8",
+          "pending": "pending evidence: hardware/pcb/drc.json, fab zip (S2)"
+        },
+        {
+          "name": "Integration risk: 7 sensors, 17/20 GPIOs, Glyph pinout not physically checked, firmware timing untested",
+          "weight": 0.25,
+          "score": 6,
+          "evidence": "BUILD_PLAN sections 2.1, 8",
+          "pending": "pending evidence: S2 check_netlist.py, S7 compile"
+        },
+        {
+          "name": "Tooling available on this machine (KiCad yes; OpenSCAD, ngspice, Freerouting not installed, fallbacks exist)",
+          "weight": 0.05,
+          "score": 7,
+          "evidence": "BUILD_PLAN section 0",
+          "pending": "plan"
+        },
+        {
+          "name": "Safety: mains CT needs a qualified person for the pigtail; DC fan fallback drops to 3 modalities",
+          "weight": 0.1,
+          "score": 6,
+          "evidence": "BUILD_PLAN sections 7, 9",
+          "pending": "plan"
+        }
+      ]
+    },
+    {
+      "name": "Working",
+      "score": 5.15,
+      "score_rounded": 5.2,
+      "subcriteria": [
+        {
+          "name": "Algorithm soundness (robust median/MAD, z, persistence, EWMA, slope/TTL)",
+          "weight": 0.2,
+          "score": 7,
+          "evidence": "BUILD_PLAN section 2.8; standard, explainable methods",
+          "pending": "design review only"
+        },
+        {
+          "name": "Detection results on simulated faults and false alarms",
+          "weight": 0.2,
+          "score": 5,
+          "evidence": "neutral placeholder until sim/out/results.json exists",
+          "pending": "pending evidence: sim/out/results.json (holdout 0 ALERT, F1/F4 within 60 s, positive lead time on F1 ramp and F5)"
+        },
+        {
+          "name": "Sensing physics: MPU-6050 for a fan 1x is fine (about 1 mg noise in the 1x band), but bearing band 120-450 Hz sits above the 260 Hz DLPF and aliases at 1 kHz ODR; amplitudes are all assumed",
+          "weight": 0.2,
+          "score": 5,
+          "evidence": "BUILD_PLAN sections 2.8, 8; catalog note on MPU-6050",
+          "pending": "pending evidence: day-1/2 measurements on the real fan"
+        },
+        {
+          "name": "Circuit design soundness (CT burden/bias, ADC1, buzzer driver, I2C)",
+          "weight": 0.15,
+          "score": 7,
+          "evidence": "BUILD_PLAN sections 2.4, 10",
+          "pending": "pending evidence: sim/spice results, hardware/schematic/erc.json, hardware/pcb/drc.json"
+        },
+        {
+          "name": "Measured on real hardware",
+          "weight": 0.15,
+          "score": 2,
+          "evidence": "nothing built yet",
+          "pending": "pending evidence: logger data from the real fan, F1-F4 sessions"
+        },
+        {
+          "name": "Firmware timing (I2C FIFO + OLED + SD + I2S + ADC on one MCU)",
+          "weight": 0.1,
+          "score": 4,
+          "evidence": "untested; arithmetic only (OLED frame about 25 ms)",
+          "pending": "pending evidence: firmware/ compile and golden test (S7, optional)"
+        }
+      ]
+    },
+    {
+      "name": "Problem-statement fit",
+      "score": 6.95,
+      "score_rounded": 7.0,
+      "subcriteria": [
+        {
+          "name": "Covers vibration, temperature, current, acoustics",
+          "weight": 0.2,
+          "score": 8,
+          "evidence": "BUILD_PLAN section 2.8 features 1-19; vibration limited to under 260 Hz",
+          "pending": "plan"
+        },
+        {
+          "name": "Learns a baseline",
+          "weight": 0.15,
+          "score": 9,
+          "evidence": "72 h learning from healthy data, robust to outliers (D11)",
+          "pending": "sim pending"
+        },
+        {
+          "name": "Progressive degradation (EWMA, slope, time-to-limit)",
+          "weight": 0.15,
+          "score": 8,
+          "evidence": "D11; TTL assumes a linear trend",
+          "pending": "pending evidence: sim F1 ramp, F5"
+        },
+        {
+          "name": "Early alerts (OLED, LED, buzzer, Wi-Fi dashboard)",
+          "weight": 0.15,
+          "score": 7,
+          "evidence": "SCREEN_DECISION.md; no push notification or cloud",
+          "pending": "lead time unproven until sim/real runs"
+        },
+        {
+          "name": "Low cost",
+          "weight": 0.1,
+          "score": 6,
+          "evidence": "about Rs 4.6k shop parts + Rs 1.2k PCB + about Rs 1k print + CT; cheap for a prototype, comparison with commercial units not measured",
+          "pending": "budget.csv pending"
+        },
+        {
+          "name": "Retrofit without machine modification",
+          "weight": 0.1,
+          "score": 7,
+          "evidence": "CT clamp, glued or magnetic mount, taped probe (D6, D10); install time unmeasured",
+          "pending": ""
+        },
+        {
+          "name": "Applicability to PCB/CNC machines (the stated target)",
+          "weight": 0.15,
+          "score": 3,
+          "evidence": "demo machine is a 20 Hz mains fan; a spindle at 10-60 krpm has 1x at 170-1000 Hz, beyond the MPU-6050; VFD output current is not 50 Hz and the SCT-013 is a 50/60 Hz part; no mode-aware baseline",
+          "pending": "would need a faster accelerometer and a VFD-capable current sensor"
+        }
+      ]
+    }
+  ],
+  "overall": 6.2,
+  "rubric_100": {
+    "items": [
+      {
+        "name": "Problem fit",
+        "weight": 25,
+        "score_1_5": 4,
+        "points": 20.0
+      },
+      {
+        "name": "Technical soundness / evidence",
+        "weight": 20,
+        "score_1_5": 3,
+        "points": 12.0
+      },
+      {
+        "name": "Feasibility in remaining time",
+        "weight": 20,
+        "score_1_5": 3,
+        "points": 12.0
+      },
+      {
+        "name": "Cost vs budgets",
+        "weight": 10,
+        "score_1_5": 4,
+        "points": 8.0
+      },
+      {
+        "name": "Non-invasive retrofit / install time",
+        "weight": 10,
+        "score_1_5": 4,
+        "points": 8.0
+      },
+      {
+        "name": "Demo-ability and explainability",
+        "weight": 10,
+        "score_1_5": 4.5,
+        "points": 9.0
+      },
+      {
+        "name": "Scalability to CNC/PCB",
+        "weight": 5,
+        "score_1_5": 2,
+        "points": 2.0
+      }
+    ],
+    "total": 71.0
+  }
+}

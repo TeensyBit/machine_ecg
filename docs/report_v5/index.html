@@ -1,0 +1,95 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>machine_ecg v5: compact puck, PCB, motor rig, minimal BOM</title>
+<style>
+:root{--ink:#1d2330;--mut:#5b6475;--bg:#f6f7fa;--acc:#2a5fa8;--warn:#b4531a;--ok:#2d7a46}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,Helvetica,Arial,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:28px 20px 80px} h1{font-size:30px;margin:0 0 4px}
+h2{margin:42px 0 8px;font-size:23px;border-bottom:2px solid #dfe3ec;padding-bottom:6px} .sub{color:var(--mut)}
+figure{margin:16px 0} img{max-width:100%;border:1px solid #dfe3ec;border-radius:8px;background:#fff} figcaption{color:var(--mut);font-size:14px}
+.card{background:#fff;border:1px solid #dfe3ec;border-radius:10px;padding:14px 18px;margin:14px 0} .warn{border-left:5px solid var(--warn)} .ok{border-left:5px solid var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14px;background:#fff;margin:10px 0} th,td{border:1px solid #dfe3ec;padding:5px 8px;text-align:left;vertical-align:top} th{background:#eef1f7}
+code{background:#eef1f7;padding:1px 5px;border-radius:4px} .big{font-size:20px;font-weight:600} .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+</style></head><body><main>
+<h1>machine_ecg v5: a small puck, its PCB, the motor rig and the minimal BOM</h1>
+<p class="sub">Team 53 · PCB Cupid Hardware Hackathon 4.0 · 16 Dec 2026</p>
+
+<div class="card ok"><b>In one minute.</b> The product is a small clip-on puck, an "ECG for machines". It has an ESP32-S3 brain, a vibration sensor, a microphone and a temperature probe. It learns what a machine normally feels and sounds like, then flags sudden changes and slow drift. <b>No screen, no SD card, no clock chip, no buzzer, no current clamp.</b> Everything goes to your phone over Bluetooth, and one LED shows status. To demo it, a de-geared BO motor spins a rotor on a spring-mounted plate, and the puck is strapped to that plate.</div>
+
+<h2>1. The device (the puck)</h2>
+<div class="two"><figure><img src="pcb_v5_top.png" alt="PCB top"><figcaption>Top: Glyph sockets, MPU-6050 soldered underneath the Glyph, four resistors, status LED, probe pads (J4), mic pads (J9), motor-driver pads (J11).</figcaption></figure>
+<figure><img src="pcb_v5_bottom.png" alt="PCB bottom"><figcaption>Bottom: routing and ground pour. Nothing is mounted on this side.</figcaption></figure></div>
+<table><tr><th>What</th><th>Answer</th></tr>
+<tr><td>PCB size</td><td><b>46 × 37 mm</b>, 2 layers, four M3 holes (the previous board was 94 × 64 mm, about 4× the area)</td></tr>
+<tr><td>Estimated case</td><td>about 56 × 42 × 29 mm (my estimate: Glyph 51 mm long plus walls; Glyph, sockets and battery stack; not designed yet)</td></tr>
+<tr><td>How it stays small</td><td>The MPU-6050 is soldered flat to the board <i>under</i> the Glyph; the four resistors sit there too. The mic is on 6 short jumpers so it can sit in the lid by a small sound hole.</td></tr>
+<tr><td>Radio</td><td>The Glyph's antenna end overhangs the board edge, with a copper keep-out below it.</td></tr>
+<tr><td>Power</td><td>USB-C or the 600 mAh LiPo, both on the Glyph (it has the charger). Nothing else on the PCB makes power.</td></tr></table>
+<h3>Pin map (Glyph)</h3>
+<table><tr><th>GPIO</th><th>Net</th><th>Goes to</th></tr>
+<tr><td>IO4 / IO5</td><td>I2C SDA / SCL</td><td>MPU-6050</td></tr><tr><td>IO8</td><td>MPU_INT</td><td>MPU-6050 INT</td></tr>
+<tr><td>IO15 / IO16 / IO17</td><td>I2S SCK / WS / SD</td><td>mic (J9), 100 kΩ pull-down on SD</td></tr>
+<tr><td>IO18</td><td>1-Wire</td><td>DS18B20 (J4), 2.2 kΩ pull-up</td></tr>
+<tr><td>IO2 / IO14</td><td>LED red / green</td><td>RGB LED, one 2.2 kΩ on the common cathode</td></tr>
+<tr><td>IO9 / IO13 / IO35 / IO36</td><td>PWM / AIN1 / AIN2 / STBY</td><td>TB6612 driver (J11); STBY has a 100 kΩ pull-down</td></tr></table>
+<div class="card warn"><b>PCB status: routed and checked, not yet fabricated.</b> KiCad design-rule check: 0 unconnected nets, schematic matches the board, 0 electrical errors. 26 "courtyard" warnings remain on purpose: the MPU and resistors sit inside the Glyph's footprint outline. Gerbers: <code>hardware/pcb/machine_ecg_v5_gerbers.zip</code> (9 files). I have not checked this against the board maker's rules. <b>Things to confirm before you upload:</b> (1) the Glyph has a LiPo connector of its own (this board has none); (2) the Glyph's underside is flat so the MPU fits beneath it (about 3 mm clearance by my arithmetic); (3) the GY-521 header runs along one long edge and is 17.8 mm wide, as the footprint assumes; (4) the status LED pin order (R, common, G) against the part in your hand.</div>
+
+<h2>2. The test rig</h2>
+<figure><img src="rigv3_assembly.png" alt="rig assembly"><figcaption>Rig geometry from the previous round. <b>Outdated for the new puck:</b> the plate is sized for the old 100.8 × 70.8 mm puck. The STLs will be redone later, as you said.</figcaption></figure>
+<ul>
+<li>A BO motor with the gearbox removed, in a two-piece clamp on a plate that floats on four springs. The puck is strapped to the same plate.</li>
+<li><b>Faults you can inject:</b> remove a balance nut (imbalance), loosen the clamp (looseness), pinch the shaft with a finger or paper strip (load), and change PWM duty (a speed change, which must <i>not</i> alarm).</li>
+<li><b>Fewer fasteners:</b> no brake (saves a screw, nut and spring), clamp with 2 screws, rotor with 4 nuts in opposite pairs, and screws threading straight into printed posts (no brass inserts, no OLED screws).</li></ul>
+<h3>Motor power</h3>
+<p><b>5 V USB charger → cut USB-A cable (red = VM, black = GND) → TB6612 → motor.</b> The driver's logic pin takes 3.3 V from J11; join grounds at the driver. 220 µF capacitor across VM–GND. Use PWM duty of 60–80 %. Never power the motor from the Glyph. Free-running current is roughly 0.1–0.15 A (typical, unmeasured); a stall is about 1 A.</p>
+
+<h2>3. Minimal BOM</h2>
+<div class="card"><span class="big">Order now: ₹659</span> · budget left after order #1: ₹2,047 · left after this: <b>₹1,388</b> (₹1,289 if a second ₹99 delivery fee applies).</div>
+<h3>Order now</h3><table><tr><th>Ref</th><th>Item</th><th>Shop code</th><th>Qty</th><th>₹ each</th><th>₹ line</th><th>Mount</th><th>Use / note</th></tr>
+<tr><td>D1</td><td>Tri-colour RGB LED (common cathode)</td><td>GEID007</td><td>1</td><td>6</td><td>6</td><td>TH</td><td>status; ONE 2.2k resistor on the common leg</td></tr>
+<tr><td>R6 R_LED</td><td>2.2 kOhm through-hole pack of 10</td><td>GEE042</td><td>1</td><td>20</td><td>20</td><td>TH</td><td>DS18B20 pull-up + LED resistor (2 used)</td></tr>
+<tr><td>R7 R8</td><td>100 kOhm through-hole pack of 10</td><td>GEE043</td><td>1</td><td>20</td><td>20</td><td>TH</td><td>mic SD pull-down + driver STBY pull-down (2 used)</td></tr>
+<tr><td>U1 sockets</td><td>Header pins-female</td><td>GEC024</td><td>2</td><td>24</td><td>48</td><td>TH</td><td>Glyph (16 + 12 pins); 2 for safety if a strip is short. MPU is soldered direct</td></tr>
+<tr><td>U6</td><td>TB6612FNG motor driver (with headers)</td><td>HH4-GM010-H</td><td>1</td><td>249</td><td>249</td><td>module</td><td>rig driver</td></tr>
+<tr><td>C7</td><td>220 uF 50 V through-hole capacitor</td><td>GEE022</td><td>1</td><td>29</td><td>29</td><td>TH</td><td>motor-supply bulk, across VM-GND (+ to VM)</td></tr>
+<tr><td>W</td><td>Female-to-female jumper pack of 20</td><td>GEC023</td><td>1</td><td>59</td><td>59</td><td>-</td><td>J11 -&gt; driver (6), mic (6), motor (2), power (2) = 16 of 20</td></tr>
+<tr><td>SP</td><td>SS304 spring 5x10 mm</td><td>GEH034</td><td>4</td><td>10</td><td>40</td><td>-</td><td>plate suspension</td></tr>
+<tr><td>S</td><td>M3 screw 25 mm</td><td>GEH008</td><td>11</td><td>10</td><td>110</td><td>-</td><td>4 spring bolts, 2 clamp, 4 lid, 1 spare</td></tr>
+<tr><td>N</td><td>M3 hex nut</td><td>GEH019</td><td>12</td><td>4</td><td>48</td><td>-</td><td>4 spring-top, 2 clamp, 4 rotor masses, 2 spare</td></tr>
+<tr><td>Z</td><td>Cable tie 2.5x100 (pick by NAME)</td><td>GEH033</td><td>6</td><td>5</td><td>30</td><td>-</td><td>2 straps of 2 chained ties + 2 spare</td></tr>
+</table>
+<h3>Already ordered and used</h3><table><tr><th>Ref</th><th>Item</th><th>Shop code</th><th>Qty</th><th>₹ each</th><th>₹ line</th><th>Mount</th><th>Use / note</th></tr>
+<tr><td>U1</td><td>Glyph ESP32-S3 (no headers)</td><td>HH4-GD004</td><td>1</td><td>899</td><td>899</td><td>module</td><td>brain, BLE, LiPo charger/BMS</td></tr>
+<tr><td>U2</td><td>MPU-6050 (GY-521)</td><td>GES013</td><td>1</td><td>299</td><td>299</td><td>module</td><td>vibration</td></tr>
+<tr><td>MK1</td><td>ICS-43434 I2S mic (no headers)</td><td>HH4-GS001</td><td>1</td><td>499</td><td>499</td><td>module</td><td>sound; male pins soldered on it, 6 jumpers to J9 (mic sits in the lid, hole for the sound port)</td></tr>
+<tr><td>-</td><td>Right-angle female header</td><td>GEC032</td><td>1</td><td>24</td><td>24</td><td>TH</td><td>NOT USED now (mic is on jumpers); spare</td></tr>
+<tr><td>hdr</td><td>2x40 male header</td><td>GEC035</td><td>1</td><td>44</td><td>44</td><td>TH</td><td>Glyph pins, mic pins, J9/J11 header pins (break to length)</td></tr>
+<tr><td>J4 probe</td><td>DS18B20 waterproof probe</td><td>GES022</td><td>1</td><td>249</td><td>249</td><td>probe</td><td>temperature; leads soldered straight into the 3 J4 holes</td></tr>
+<tr><td>BAT</td><td>600 mAh LiPo</td><td>Power</td><td>1</td><td>299</td><td>299</td><td>module</td><td>puck battery, plugs into the Glyph</td></tr>
+<tr><td>M1</td><td>BO motor (gearbox removed)</td><td>GEA001</td><td>1</td><td>129</td><td>129</td><td>module</td><td>rig motor</td></tr>
+<tr><td>VM</td><td>2-pin screw terminal 5.01 mm (1 of 2 used)</td><td>Connectors</td><td>2</td><td>29</td><td>58</td><td>TH</td><td>rig 5 V power input</td></tr>
+<tr><td>F</td><td>Delivery</td><td></td><td>1</td><td>99</td><td>99</td><td>-</td><td></td></tr>
+</table>
+<h3>Ordered but not needed</h3><table><tr><th>Ref</th><th>Item</th><th>Shop code</th><th>Qty</th><th>₹ each</th><th>₹ line</th><th>Mount</th><th>Use / note</th></tr>
+<tr><td>-</td><td>BO motor wheel</td><td>GEA002</td><td>1</td><td>129</td><td>129</td><td>-</td><td>spare</td></tr>
+<tr><td>-</td><td>Current sensor placeholder</td><td>GES026</td><td>1</td><td>199</td><td>199</td><td>-</td><td>real part cannot be sourced; unused unless organisers supply an INA219</td></tr>
+<tr><td>-</td><td>M7 diode pack x2</td><td>GEE019</td><td>2</td><td>6</td><td>12</td><td>-</td><td>spare</td></tr>
+<tr><td>J4</td><td>Right-angle 3-pin JST</td><td>GEC029</td><td>1</td><td>14</td><td>14</td><td>-</td><td>spare (probe is soldered direct)</td></tr>
+</table>
+<h3>Team-owned and optional</h3><table><tr><th>Ref</th><th>Item</th><th>Shop code</th><th>Qty</th><th>₹ each</th><th>₹ line</th><th>Mount</th><th>Use / note</th></tr>
+<tr><td>PSU</td><td>5 V USB charger + a USB-A cable you are happy to cut</td><td></td><td>1</td><td>0</td><td>0</td><td>-</td><td>motor supply: red = 5 V to VM, black = GND (no buck, no 12 V adapter)</td></tr>
+<tr><td>tools</td><td>Soldering iron, solder, wire cutter, multimeter, screwdriver</td><td></td><td>1</td><td>0</td><td>0</td><td>-</td><td>not in this BOM</td></tr>
+</table><table><tr><th>Ref</th><th>Item</th><th>Shop code</th><th>Qty</th><th>₹ each</th><th>₹ line</th><th>Mount</th><th>Use / note</th></tr>
+<tr><td>DS1</td><td>0.96 in OLED</td><td>GED011</td><td>1</td><td>299</td><td>0</td><td>module</td><td>phone app shows the same data; screen is nice-to-have</td></tr>
+<tr><td>SW1</td><td>Push button</td><td>Switches</td><td>1</td><td>19</td><td>0</td><td>TH</td><td>learning can be started over BLE instead</td></tr>
+<tr><td>G</td><td>G-Seal epoxy 25 g</td><td>GEH039</td><td>1</td><td>99</td><td>0</td><td>-</td><td>only for fixing the puck to a real machine</td></tr>
+<tr><td>CT</td><td>SCT-013 clamp + front end</td><td></td><td>1</td><td>400</td><td>0</td><td>outside</td><td>cannot be sourced: current channel dropped</td></tr>
+</table>
+
+<h2>4. Open items</h2>
+<ul><li>Dropped features: no on-device screen or button (use the phone and the LED), no current channel (the clamp cannot be sourced).</li>
+<li>Rig STLs still describe the old puck; the rotor, clamp and plate files need a refresh.</li>
+<li>Motor size and speed are unmeasured; the USB charger and a cuttable cable are assumed to be available.</li>
+<li>Whether delivery is charged again, and whether each header strip is 40 pins long.</li>
+<li>Firmware has not been started; nothing has been built or powered.</li></ul>
+<p>Files: <code>docs/BOM_MIN.csv</code>, <code>hardware/pcb/</code>, <code>hardware/schematic/</code>, <code>images/pcb_v5_*.png</code>.</p>
+</main></body></html>

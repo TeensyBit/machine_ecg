@@ -1,0 +1,47 @@
+{
+ "parts": [
+  {
+   "part": "base_plate",
+   "volume_cm3": 111.78,
+   "est_grams": 41.6
+  },
+  {
+   "part": "machine_plate",
+   "volume_cm3": 45.21,
+   "est_grams": 16.8
+  },
+  {
+   "part": "motor_cradle_body",
+   "volume_cm3": 4.45,
+   "est_grams": 3.0
+  },
+  {
+   "part": "motor_cradle_cap",
+   "volume_cm3": 5.49,
+   "est_grams": 3.7
+  },
+  {
+   "part": "rotor",
+   "volume_cm3": 2.16,
+   "est_grams": 1.5
+  },
+  {
+   "part": "brake_post",
+   "volume_cm3": 1.84,
+   "est_grams": 1.3
+  },
+  {
+   "part": "brake_pad",
+   "volume_cm3": 0.37,
+   "est_grams": 0.3
+  },
+  {
+   "part": "power_deck",
+   "volume_cm3": 24.55,
+   "est_grams": 9.1
+  }
+ ],
+ "total_g": 77.3,
+ "est_cost_rs": 768,
+ "assumptions": "PLA 1.24 g/cm3; 0.30 (large flat plates) or 0.55 (small parts) of the solid volume for 3 walls + 20% infill; Rs 8/g + Rs 150 setup are ASSUMED workshop prices, not published"
+}

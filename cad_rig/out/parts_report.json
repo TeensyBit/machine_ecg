@@ -1,0 +1,170 @@
+{
+ "base_plate": {
+  "printed": true,
+  "triangles": 2296,
+  "shells": 2,
+  "shells_watertight": true,
+  "bad_edges": 0,
+  "volume_cm3": 111.78,
+  "size_mm": [
+   170.0,
+   110.0,
+   6.0
+  ],
+  "note": "print flat; M3 bolt heads sit in the bottom counterbores"
+ },
+ "machine_plate": {
+  "printed": true,
+  "triangles": 3472,
+  "shells": 6,
+  "shells_watertight": true,
+  "bad_edges": 0,
+  "volume_cm3": 45.21,
+  "size_mm": [
+   158.9,
+   80.0,
+   6.5
+  ],
+  "note": "print flat, top up; hex pockets on the underside take the 4 clamp nuts; slots are for cable-tie straps"
+ },
+ "motor_cradle_body": {
+  "printed": true,
+  "triangles": 2176,
+  "shells": 9,
+  "shells_watertight": true,
+  "bad_edges": 0,
+  "volume_cm3": 4.45,
+  "size_mm": [
+   34.0,
+   32.0,
+   9.0
+  ],
+  "note": "print flat on its bottom face; pocket opens upward"
+ },
+ "motor_cradle_cap": {
+  "printed": true,
+  "triangles": 2248,
+  "shells": 9,
+  "shells_watertight": true,
+  "bad_edges": 0,
+  "volume_cm3": 5.49,
+  "size_mm": [
+   34.0,
+   32.0,
+   10.0
+  ],
+  "note": "print upside-down (pocket side up is not needed; flat top on the bed)"
+ },
+ "rotor": {
+  "printed": true,
+  "triangles": 1672,
+  "shells": 4,
+  "shells_watertight": true,
+  "bad_edges": 0,
+  "volume_cm3": 2.16,
+  "size_mm": [
+   6.0,
+   30.0,
+   30.0
+  ],
+  "note": "print with the nut-pocket face up; press on the 2 mm shaft (add a drop of Anabond if loose)"
+ },
+ "brake_post": {
+  "printed": true,
+  "triangles": 240,
+  "shells": 1,
+  "shells_watertight": true,
+  "bad_edges": 0,
+  "volume_cm3": 1.84,
+  "size_mm": [
+   10.0,
+   12.0,
+   16.0
+  ],
+  "note": "epoxy to the plate tab; M3 screw threads into the 2.9 mm hole (self-tap)"
+ },
+ "brake_pad": {
+  "printed": true,
+  "triangles": 192,
+  "shells": 1,
+  "shells_watertight": true,
+  "bad_edges": 0,
+  "volume_cm3": 0.37,
+  "size_mm": [
+   10.0,
+   4.0,
+   10.0
+  ],
+  "note": "glue a 1 mm felt / rubber strip on the rotor-facing side"
+ },
+ "power_deck": {
+  "printed": true,
+  "triangles": 844,
+  "shells": 1,
+  "shells_watertight": true,
+  "bad_edges": 0,
+  "volume_cm3": 24.55,
+  "size_mm": [
+   120.0,
+   70.0,
+   3.0
+  ],
+  "note": "strap the buck module, INA219 board and the perfboard down with cable ties through the slots"
+ },
+ "bo_motor_bare": {
+  "printed": false,
+  "triangles": 644,
+  "shells": 5,
+  "shells_watertight": true,
+  "bad_edges": 0,
+  "volume_cm3": 7.16,
+  "size_mm": [
+   37.0,
+   20.4,
+   15.4
+  ],
+  "note": "PROXY of a bare 130-size can (20.4 x 15.4 x 25, 2 mm shaft): measure yours after opening the gearbox"
+ },
+ "puck_proxy": {
+  "printed": false,
+  "triangles": 2108,
+  "shells": 2,
+  "shells_watertight": true,
+  "bad_edges": 0,
+  "volume_cm3": 254.69,
+  "size_mm": [
+   100.8,
+   70.8,
+   36.0
+  ],
+  "note": "PROXY of the 100.8 x 70.8 x 36 mm puck (outside shape + lid openings only)"
+ },
+ "hardware": {
+  "printed": false,
+  "triangles": 2000,
+  "shells": 20,
+  "shells_watertight": true,
+  "bad_edges": 0,
+  "volume_cm3": 2.16,
+  "size_mm": [
+   129.9,
+   69.5,
+   39.0
+  ],
+  "note": "M3x25 screws, nuts and SS304 springs (render only)"
+ },
+ "strap": {
+  "printed": false,
+  "triangles": 952,
+  "shells": 6,
+  "shells_watertight": true,
+  "bad_edges": 0,
+  "volume_cm3": 0.76,
+  "size_mm": [
+   47.5,
+   76.6,
+   45.8
+  ],
+  "note": "2 x cable-tie bands (2.5 mm, daisy-chained to length), render only"
+ }
+}
