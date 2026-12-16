@@ -1,0 +1,17 @@
+Shop code,Item,Qty to order,Unit price (Rs),Line total (Rs),Used for,Notes
+GEH005,M3 brass heat insert 5 mm,4,6,24,3 board posts in the PCB case (+1 spare),Press in with the soldering iron
+GEH002,M2 brass heat insert 5 mm,2,6,12,1 slider lock tab (+1 spare),
+GEH018,M3 x 6 mm pan head screw SS304,4,6,24,3 board mounts (+1 spare),
+GEH015,M2 x 6 mm pan head screw SS304,8,6,48,"1 slider lock + 4 Glyph + 2 MPU (+1 spare)","Shop M2 is 6 mm only; Glyph/MPU use the nut + washer pillar variant A"
+GEH016,M2 hex nut SS304,8,4,32,6 pillars for Glyph/MPU (+2 spare),
+GEH017,M2 plain washer 2.1 x 5 x 0.5,14,4,56,12 for the pillars (+2 spare),
+GEH008,M3 screw 25 mm,3,10,30,2 motor clamp screws (+1 spare),Motor holes are from the UNVERIFIED model; measure first
+GEH019,M3 hex nut SS304,3,4,12,2 motor clamp nuts in the slider pockets (+1 spare),
+GEH020,M3 plain washer SS304,6,4,24,2 motor clamp heads + 3 board screws (+1 spare),
+GEE042,2.2 kOhm through-hole resistor pack of 10,1,20,20,R1 DS18B20 pull-up (replaces the 4.7k),No 4.7k through-hole in the shop; 2.2k is in spec for 1-Wire and passed the I2C/1-Wire SPICE check
+GEC043,Black DC hookup wire 1 m,1,20,20,"Leads: motor, ACS712, probe, mic",
+GEC041,Green DC hookup wire 1 m,1,20,20,Second colour for leads,
+GEH033,Cable ties 2.5 x 100 mm,1,5,5,Strain relief for leads,
+,SUBTOTAL,,,327,,Unit prices as listed; pack sizes for screws/inserts are not stated in the catalogue
+GEH049,Insulation tape 1 inch (optional),1,49,49,Taping sensor leads,Optional
+,SUBTOTAL incl. optional,,,376,,
