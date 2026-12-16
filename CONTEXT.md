@@ -44,8 +44,8 @@ Rules, learned conventions and routing rules: `CLAUDE.md`.
   U1/U2 GND header pins connect solid to the pour.
 - Removed vs v5: TB6612 driver, RGB LED, all passives except R1. Data over BLE; LiPo plugs into the Glyph.
 - Last check (17 Dec 2026, rev 11 in the real project, routed by ROUTES, no autorouter): ERC 0 errors (2 warnings:
-  mic lib_symbol_mismatch, pin_to_pin); DRC 0 errors, 0 warnings, 0 unconnected, 0 parity. 0 tracks on B.Cu, 22 vias
-  (all GND stitching), min track 0.25 mm, 0 track segments between pins (rev 10 had 22). Routed lengths (mm): SCL 7.6,
+  mic lib_symbol_mismatch, pin_to_pin); DRC 0 errors, 0 warnings, 0 unconnected, 0 parity. 0 tracks on B.Cu, 58 vias
+  (all GND stitching; 36 added 17 Dec: edge fence ~4 mm pitch 1.3 mm inside the outline + 6 mm interior grid, DRC still 0 errors), min track 0.25 mm, 0 track segments between pins (rev 10 had 22). Routed lengths (mm): SCL 7.6,
   SDA 7.6, INT 14.7, I2S WS 12.6 / SD 17.7 / SCK 22.8, ISENSE 29.3, 1-Wire 47.1 (to J2 + R1), VM_IN 12.1, MOT_D 4.5,
   +3V3 57.8 (all branches). Reports in mech-ecg-hardware/out/.
 - `mech-ecg-hardware/mech-ecg-hardware.step` (rev 11, for the case): board outline + holes, D1, R1 and the J1
