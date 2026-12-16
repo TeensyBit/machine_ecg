@@ -1,0 +1,18 @@
+* 1-Wire: Glyph GPIO9 <-> DS18B20, 4.7k pull-up to 3V3, 1 m probe lead (150 pF).
+* NOT YET RUN. Run: ngspice -b onewire_ds18b20.cir
+.param Rpu=4.7k
+.model SW1 SW(Vt=1.65 Vh=0.1 Ron=40 Roff=1G)
+V33 v33 0 3.3
+Rpu v33 dq {Rpu}
+Cw  dq 0 150p
+Vrst gr 0 PULSE(0 3.3 10u 10n 10n 480u 1m)      ; master reset pulse 480 us, then the line is released
+S1 dq 0 gr 0 SW1
+Rds dq pres 1k                                   ; DS18B20 presence pulse: pulls low ~100 us after release
+Vpres gp 0 PULSE(0 3.3 570u 10n 10n 100u 1m)
+S2 pres 0 gp 0 SW1
+.step param Rpu list 4.7k 45k
+.tran 100n 900u
+.meas tran trise TRIG V(dq) VAL=0.99 RISE=1 TARG V(dq) VAL=2.31 RISE=1
+.meas tran vhigh MAX V(dq)
+.meas tran vpres MIN V(dq) FROM=580u TO=660u
+.end

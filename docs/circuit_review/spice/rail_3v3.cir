@@ -1,0 +1,16 @@
+* 3V3 rail from the Glyph AP2112K-3.3 (600 mA min, ~250 mV dropout @ 600 mA) fed from a LiPo.
+.param Vbat=3.7
+Vbat vb 0 DC {Vbat}
+Rbatt vb vin 0.25
+* LDO: 3.3 V, or Vin - Rdo*I when in dropout (Rdo = 0.42 ohm)
+Vtot vout loads 0
+Bldo vout 0 V = min(3.3, V(vin) - 0.42*I(Vtot))
+Iesp loads 0 PULSE(0.08 0.355 1m 10u 10u 2m 20m)
+Impu loads 0 DC 8m
+Imic loads 0 DC 0.3m
+Ids  loads 0 DC 1.5m
+.step param Vbat list 4.2 3.7 3.4
+.tran 20u 12m
+.meas tran V3v3_min MIN V(vout)
+.meas tran Iload_max MAX I(Vtot)
+.end

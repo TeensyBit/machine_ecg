@@ -1,0 +1,26 @@
+* machine_ecg rev 11: 5 V charger -> D1 (M7) -> ACS712 primary -> BO motor; ACS712 OUT -> Glyph GPIO10 (ADC1_CH9)
+* NOT YET RUN (ngspice not installed). Run: ngspice -b motor_acs712.cir
+.param Vemf=3.4                       ; free-run back-EMF; stall = 0 (see .step)
+.model M7 D(IS=7.6e-9 N=1.9 RS=0.04 BV=1000 CJO=15p TT=3u)    ; 1N4007-class, Vf ~1.1 V max @ 1 A
+V5   src 0 PULSE(0 5 1m 1m 1 1 1)     ; charger plugged in at 1 ms
+Rcab src VM_IN 0.25                   ; USB cable + charger output impedance
+Cbulk VM_IN 0 10u                     ; stray; the 220 uF BOM cap is NOT ordered
+D1   VM_IN MOT_D M7                   ; pad 2 (VM_IN) anode, pad 1 (MOT_D) cathode
+Vsense MOT_D MOT_X 0                  ; measures primary current, positive = IP- -> IP+
+Racs MOT_X MOT_P 1.2m                 ; ACS712 conductor resistance
+Rm   MOT_P m1 4                       ; BO motor winding (est.; stall ~1 A at 4 V)
+Lm   m1 m2 1m
+Vbemf m2 0 DC {Vemf}
+* ACS712-05B: VIOUT = VCC/2 - 0.185 V/A * I   (current flowing IP- -> IP+ lowers the output)
+Bacs  acs 0 V = 0.5*V(VM_IN) - 0.185*I(Vsense)
+Rout  acs ADC 100
+Cout  ADC 0 1n
+Radc  ADC 0 1Meg                      ; ESP32-S3 ADC input
+.step param Vemf list 0 3.4           ; 0 = stalled, 3.4 = free-running
+.tran 10u 20m
+.meas tran Imotor    FIND I(Vsense) AT=15m
+.meas tran Vmotor    FIND V(MOT_P)  AT=15m
+.meas tran Vadc      FIND V(ADC)    AT=15m
+.meas tran Vadc_max  MAX  V(ADC)
+.meas tran Imax      MAX  I(Vsense)
+.end

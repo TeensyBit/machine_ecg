@@ -1,0 +1,14 @@
+* I2C SCL/SDA, Glyph GPIO13/14 <-> GY-521, 400 kHz fast mode. tr limit (30%-70%) = 300 ns.
+* NOT YET RUN. Run: ngspice -b i2c_bus.cir
+.param Rpu=4.7k Cb=50p
+.model SW1 SW(Vt=1.65 Vh=0.1 Ron=40 Roff=1G)
+V33 v33 0 3.3
+Rpu v33 scl {Rpu}
+Cb  scl 0 {Cb}
+Vclk gclk 0 PULSE(0 3.3 0 5n 5n 1.2u 2.5u)    ; master pulls the line low while gclk is high
+S1 scl 0 gclk 0 SW1
+.step param Rpu list 4.7k 2.35k 45k            ; module pull-ups / both modules in parallel / ESP32 internal only
+.tran 5n 12u
+.meas tran tr TRIG V(scl) VAL=0.99 RISE=3 TARG V(scl) VAL=2.31 RISE=3
+.meas tran vol MIN V(scl) FROM=1u TO=12u
+.end
