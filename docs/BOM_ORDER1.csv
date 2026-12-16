@@ -12,9 +12,9 @@ R1,4.7k resistor,4.7 kOhm 1/4 W axial (standing),Resistor_THT:R_Axial_DIN0207_L6
 -,ICS-43434 I2S mic module (no headers),PCB Cupid G-SENSE HH4-GS001,-,1,HH4-GS001,499,Off board,On a 6-wire lead soldered to J1; LR to GND (left channel)
 -,DS18B20 waterproof probe,Maxim DS18B20,-,1,GES022,249,Off board,Wires soldered to J2; tape/clamp the probe to the motor: red = VDD; yellow = DQ; black = GND
 -,600 mAh LiPo,3.7 V 1S,-,1,(Power),299,Off board,Plugs into the Glyph; CHECK connector fit
--,BO motor (single shaft),generic BO gear motor,-,1,GEA001,129,Off board,Wires soldered to J4; fixed speed
+-,BO motor (single shaft),generic BO gear motor (gearbox kept; ~70x22x18 mm unmeasured),-,1,GEA001,129,Off board,Wires soldered to J4; fixed speed; gearbox stays on
 -,5 V USB charger + cut USB-A cable,5 V,-,1,-,0,Team-owned,Wires soldered to J3 (red = +)
--,BO motor wheel,generic,-,1,GEA002,129,Not used,Spare (could be the rotor mass)
+-,BO motor wheel,generic,-,1,GEA002,129,Optional,Fits the motor shaft; can be the rotor mass for imbalance tests
 -,Right-angle female header,1x06 2.54 mm,-,1,GEC032,24,Optional,Not needed since rev 8 (mic soldered on a lead); can still plug the mic into J1
 -,Right-angle 3-pin JST,JST S3B-XH-A,-,1,GEC029,14,Not used,Replaced by solder pads in rev 8
 -,2-pin screw terminal 5.0 mm,generic,-,2,(Connectors),58,Not used,Replaced by solder pads in rev 8

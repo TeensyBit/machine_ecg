@@ -45,6 +45,21 @@ Rules and learned conventions: `CLAUDE.md`.
   text size, 1 Glyph silk crossing the antenna notch), 0 unconnected, 0 parity. Reports in mech-ecg-hardware/out/;
   3D export in mech-ecg-hardware/mech-ecg-hardware.step.
 
+## Motor (corrected 16 Dec 2026)
+The BO motor (GEA001) KEEPS its gearbox. It is the full geared motor, not a bare motor (an earlier note about breaking
+it open is cancelled). Dimensions are unmeasured: typical straight 1:48 BO motor is about 70 x 22 x 18 mm, shaft out the
+side, flat mounting holes in the gearbox plastic; cheap units vary, so measure the real one (body L/W/H, shaft diameter
+and length, mounting-hole spacing, wire-tab position). Consequences: output shaft is only a few Hz, so the vibration the
+puck sees comes from the motor and gear mesh, not the shaft; the earlier "shaft 130-220 Hz" assumption is void. The BO
+wheel (GEA002) fits the shaft and can serve as the rotor mass for imbalance tests. Candidate 3D models (not downloaded,
+unverified, check shaft layout): 3D ContentCentral "DC motor 3V-6V gear 1:48" (catalogid 171, id 943407; listed 70x22x18 mm),
+GrabCAD "L shaped single shaft BO motor" (right-angle shaft, not ours), Sketchfab "BO (Battery Operated) Motor" (mesh).
+Motor model downloaded 16 Dec 2026 (3D ContentCentral "dc_motor_5v_yellow", converted SLDPRT -> STEP/STL):
+`3d-case/motor_model/`. UNVERIFIED against the real motor: gearbox 22.5 wide x 18.8 thick, 65 long overall (can included),
+shaft dia 5.4 mm (model shows a shaft each side, 9 mm out; ours is single shaft), 2 through holes dia 3.0 mm, 17.5 mm
+apart, 20.6 mm from the output shaft toward the motor can, ~2.5 mm from the gearbox sides. Measure with calipers.
+No manufacturer CAD exists for the generic part; build a parametric model from measurements for the 3d-case branch.
+
 ## BOM
 - `docs/BOM_ORDER1.csv` is authoritative: order #1AF567D3 (16 Dec, Rs 2,953 = 2,854 parts + 99 delivery), one row
   per part (ref, part, MPN, footprint, qty, shop code, price, status). Unused from the order since rev 8: screw
