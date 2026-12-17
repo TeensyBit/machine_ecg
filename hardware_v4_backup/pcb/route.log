@@ -1,0 +1,3 @@
+attempt 0 fails ['VMID', '+3V3'] 13s
+attempt 1 fails ['+3V3', 'VMID'] 26s
+attempt 2 fails ['+3V3', 'VMID', '+3V3'] 37s
