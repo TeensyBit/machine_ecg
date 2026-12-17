@@ -69,7 +69,7 @@ for dx in (-HOLE_DX, HOLE_DX):
 sl = sl.cut(CZ(MCX, SHAFT_Y, 4.3, PL0 - 1, PL1 + 1))
 sl = sl.cut(B(MCX - 5, MCX + 5, 97.0, 101.0, PL0 - 1, PL1 + 1))
 # probe block with a 6.4 mm bore along x, aimed at the can
-PBX0, PBX1 = SX0 + 1.2, CAN_X0 - 0.45
+PBX0, PBX1 = SX0 + 1.2, CAN_X0 - 1.5
 sl = sl.union(B(PBX0, PBX1, PROBE_Y - 5.2, PROBE_Y + 5.2, PL1 - 0.1, PROBE_Z + 5.2)).cut(CX(PBX0 - 1, PBX1 + 1, PROBE_Y, PROBE_Z, 3.2))
 sl = sl.cut(CZ(102.0, 121.5, 3.0, PL0 - 1, PL1 + 1))                    # hole for the probe lead down into the case
 # ACS712 pocket (slides in from +y, retained by lips)
