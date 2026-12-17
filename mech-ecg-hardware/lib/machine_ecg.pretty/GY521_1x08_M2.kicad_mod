@@ -72,7 +72,7 @@
 		(layer "F.CrtYd")
 		(uuid "59f58563-72af-48ce-ac42-2cf55751a583")
 	)
-	(fp_text user "VCC"
+	(fp_text user "INT"
 		(at -8.89 -3.7 90)
 		(layer "F.SilkS")
 		(uuid "9e094107-5396-4a8c-b169-abddd7e977c6")
@@ -83,7 +83,7 @@
 			)
 		)
 	)
-	(fp_text user "GND"
+	(fp_text user "AD0"
 		(at -6.35 -3.7 90)
 		(layer "F.SilkS")
 		(uuid "d3a45b5d-decf-4211-a8e4-113dc3195490")
@@ -94,7 +94,7 @@
 			)
 		)
 	)
-	(fp_text user "SCL"
+	(fp_text user "XCL"
 		(at -3.81 -3.7 90)
 		(layer "F.SilkS")
 		(uuid "7030757c-8a4d-4cc1-9e43-99a9f2ec4a3c")
@@ -105,7 +105,7 @@
 			)
 		)
 	)
-	(fp_text user "SDA"
+	(fp_text user "XDA"
 		(at -1.27 -3.7 90)
 		(layer "F.SilkS")
 		(uuid "f847cb45-730f-4261-8304-f73f5af24eaa")
@@ -116,7 +116,7 @@
 			)
 		)
 	)
-	(fp_text user "XDA"
+	(fp_text user "SDA"
 		(at 1.27 -3.7 90)
 		(layer "F.SilkS")
 		(uuid "c354cbb6-2a10-4439-9fef-113ee743ab0d")
@@ -127,7 +127,7 @@
 			)
 		)
 	)
-	(fp_text user "XCL"
+	(fp_text user "SCL"
 		(at 3.81 -3.7 90)
 		(layer "F.SilkS")
 		(uuid "2ac32d0c-365e-474d-8307-22a781de54d1")
@@ -138,7 +138,7 @@
 			)
 		)
 	)
-	(fp_text user "AD0"
+	(fp_text user "GND"
 		(at 6.35 -3.7 90)
 		(layer "F.SilkS")
 		(uuid "7b3b623a-bd61-44b7-a50e-316ecbb24ceb")
@@ -149,7 +149,7 @@
 			)
 		)
 	)
-	(fp_text user "INT"
+	(fp_text user "VCC"
 		(at 8.89 -3.7 90)
 		(layer "F.SilkS")
 		(uuid "944c8030-13e4-4c4b-8822-a9e7f63b5fc1")
