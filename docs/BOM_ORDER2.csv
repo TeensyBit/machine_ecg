@@ -12,6 +12,8 @@ GEE042,2.2 kOhm through-hole resistor pack of 10,1,20,20,R1 DS18B20 pull-up (rep
 GEC043,Black DC hookup wire 1 m,1,20,20,"Leads: motor, ACS712, probe, mic",
 GEC041,Green DC hookup wire 1 m,1,20,20,Second colour for leads,
 GEH033,Cable ties 2.5 x 100 mm,1,5,5,Strain relief for leads,
-,SUBTOTAL,,,327,,Unit prices as listed; pack sizes for screws/inserts are not stated in the catalogue
+Power,600 mAh LiPo battery (second cell),1,299,299,Motor supply (the ordered LiPo stays on the Glyph),Separate from the one in order #1AF567D3
+GEP015,Single-cell battery holder,1,99,99,Holder for the motor cell,"Catalogue says only single-cell holder; believed to be 18650 size so check it fits a flat LiPo pouch"
+,SUBTOTAL,,,725,,Unit prices as listed; pack sizes for screws/inserts are not stated in the catalogue
 GEH049,Insulation tape 1 inch (optional),1,49,49,Taping sensor leads,Optional
-,SUBTOTAL incl. optional,,,376,,
+,SUBTOTAL incl. optional,,,774,,
