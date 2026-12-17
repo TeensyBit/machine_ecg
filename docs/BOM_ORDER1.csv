@@ -1,5 +1,5 @@
 Ref,Part,Value / MPN,Footprint,Qty,Shop code,Price (Rs),Status,Notes
-U1,Glyph ESP32-S3 dev board (no headers),PCB Cupid HH4-GD004,machine_ecg:GD004-Glyph-S3_M2,1,HH4-GD004,899,On board,Soldered on male pins; bolted at its 4 corner holes (H2-H5 M2); antenna over the outline notch
+U1,Glyph ESP32-S3 dev board (no headers),PCB Cupid HH4-GD004,machine_ecg:GD004-Glyph-S3_M2,1,HH4-GD004,899,On board,Plugs into female headers on the U1 pads (2 x 2.54 mm rows) on its own male pins; 4 corner holes H2-H5 sit on 11 mm M2 standoffs; antenna over the outline notch
 U2,MPU-6050 module,GY-521 (InvenSense MPU-6050),machine_ecg:GY521_1x08_M2,1,GES013,299,On board,Top side mid-right; 8 pins + 2 M2 screws through its corner holes; AD0 to GND (I2C 0x68)
 J1,MIC pads (6 x 2.54 mm),-,Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical,-,-,-,Pads only,Solder the mic's 6-wire lead here (or a socket cut from GEC032)
 J2,TEMP pads (3 wire pads),-,Connector_Wire:SolderWire-0.25sqmm_1x03_P4.2mm_D0.65mm_OD1.7mm,-,-,-,Pads only,DS18B20 probe wires soldered in: V / D / G
@@ -11,7 +11,7 @@ R1,4.7k resistor,4.7 kOhm 1/4 W axial (standing),Resistor_THT:R_Axial_DIN0207_L6
 -,ACS712T current sensor module,Allegro ACS712 breakout (check range marking: 05B / 20A / 30A),-,1,GES026,199,Off board,In the motor + wire (IP- from J4.1; IP+ to motor +); lead to J5; taped to the motor body (no mounting holes); OUT to Glyph A2 (IO2)
 -,ICS-43434 I2S mic module (no headers),PCB Cupid G-SENSE HH4-GS001,-,1,HH4-GS001,499,Off board,On a 6-wire lead soldered to J1; LR to GND (left channel)
 -,DS18B20 waterproof probe,Maxim DS18B20,-,1,GES022,249,Off board,Wires soldered to J2; tape/clamp the probe to the motor: red = VDD; yellow = DQ; black = GND
--,600 mAh LiPo,3.7 V 1S,-,1,(Power),299,Off board,Plugs into the Glyph; CHECK connector fit
+-,600 mAh LiPo,3.7 V 1S,-,1,(Power),299,Off board,"Plugs into the Glyph; loose in the case bay above the Glyph (about 30 x 40 x 7 mm, 2 mm spare above and below); CHECK connector fit"
 -,BO motor (single shaft),generic BO gear motor (gearbox kept; ~70x22x18 mm unmeasured),-,1,GEA001,129,Off board,Wires soldered to J4; fixed speed; gearbox stays on
 -,5 V USB charger + cut USB-A cable,5 V,-,1,-,0,Team-owned,Wires soldered to J3 (red = +)
 -,BO motor wheel,generic,-,1,GEA002,129,Optional,Fits the motor shaft; can be the rotor mass for imbalance tests
@@ -19,7 +19,8 @@ R1,4.7k resistor,4.7 kOhm 1/4 W axial (standing),Resistor_THT:R_Axial_DIN0207_L6
 -,Right-angle 3-pin JST,JST S3B-XH-A,-,1,GEC029,14,Not used,Replaced by solder pads in rev 8
 -,2-pin screw terminal 5.0 mm,generic,-,2,(Connectors),58,Not used,Replaced by solder pads in rev 8
 H1 H6 H7,M3 screw + nut + standoff (board mounting),M3 x 10 + M3 nut + 5 mm standoff,MountingHole:MountingHole_3.2mm_M3,3,-,0,NOT ORDERED,Buy locally
-H2-H5,M2 screw + nut + spacer (Glyph),M2 x 12 + M2 nut + spacer = header height,MountingHole:MountingHole_2.2mm_M2,4,-,0,NOT ORDERED,Buy locally; through the Glyph corner holes
+H2-H5,M2 x 11 standoff + M2 screws (Glyph),"M2 x 11 mm hex standoff (F-F) = female header 8.5 + male plastic 2.5; 4 x M2 x 5/6 screw from under the board, 2 x M2 x 6 on top at the USB-end holes (H4, H5)",MountingHole:MountingHole_2.2mm_M2,4,-,0,NOT ORDERED,Buy locally; through the Glyph corner holes; no top screws at H2/H3 (heads would touch the ESP can)
 U2 holes,M2 screw + nut + spacer (GY-521),M2 x 10 + M2 nut + spacer = header height,(in GY521_1x08_M2),2,-,0,NOT ORDERED,Buy locally; check the GY-521 hole positions first
+U1 sockets,"Female header, 1x16 and 1x12 (or 2 x 1x16 cut to length)","2.54 mm, 8.5 mm body, straight, THT",(on the U1 pads),2,-,0,NOT ORDERED,"Solder from the bottom; tails ~3 mm below the board (2 mm above the case floor). The Glyph male pins plug in here; check the shop catalogue, else buy locally"
 -,Delivery,-,-,1,-,99,-,
 ,,,,,TOTAL,2953,,Order #1AF567D3 (16 Dec 2026): parts Rs 2854 + delivery Rs 99

@@ -1,10 +1,10 @@
-"""Full v3 assembly with the KiCad board, modules, screws/nuts/washers/inserts, and a pairwise interference check.
-Run: ~/venvs/cq/bin/python -I assembly_v3.py   (writes out/full_assembly_v4.step and prints the fit report)"""
+"""Full v5 assembly with the KiCad board, modules, screws/nuts/washers/inserts, and a pairwise interference check.
+Run: ~/venvs/cq/bin/python -I assembly_v5.py   (writes out/full_assembly_v5.step and prints the fit report)"""
 import os, sys, math, itertools, cadquery as cq
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); OUT = os.path.join(HERE, "out")
-import build_v4 as E
-from build_v4 import B, CZ, CX, HEX
-TB = 1.51; ZB = E.ZB; ZTOP = ZB + TB                      # real board thickness from the KiCad STEP
+import build_v5 as E
+from build_v5 import B, CZ, CX, HEX
+TB = E.TB; ZB = E.ZB; ZTOP = E.ZTOP; ZG = E.ZG0                      # real board thickness from the KiCad STEP
 ZM = ZTOP + 2.6 + 0.0                                      # modules sit on the screw pillars (nut + 2 washers = 2.6 mm)
 P = {}                                                    # name -> (shape, colour)
 def add(n, w, c=(0.7, 0.7, 0.7)): P[n] = (w, c)
@@ -19,11 +19,20 @@ for s in w.solids().vals():
 # ---- Glyph ESP32-S3 on male headers, MPU module, mic module, ACS712, probe ----
 H_GLY = [(103.0, 100.12), (120.91, 100.15), (103.13, 145.86), (120.92, 145.8)]
 H_MPU = [(141.3, 131.6), (141.3, 147.6)]
-g = B(100.5, 123.5, 97.5, 148.5, ZM, ZM + 1.6)
-for (x, y) in H_GLY: g = g.cut(CZ(x, y, 1.1, ZM - 1, ZM + 2))
+g = B(100.5, 123.5, 97.5, 148.5, ZG, ZG + E.GLY_T)
+for (x, y) in H_GLY: g = g.cut(CZ(x, y, 1.1, ZG - 1, ZG + 3))
 add("glyph_pcb", g, (0.08, 0.08, 0.12))
-add("glyph_hdr_L", B(100.57, 103.11, 102.69, 143.33, ZTOP, ZM), (0.05, 0.05, 0.05)); add("glyph_hdr_R", B(120.9, 123.44, 102.69, 143.33, ZTOP, ZM), (0.05, 0.05, 0.05))
-add("esp_can", B(104.3, 119.7, 99.0, 119.5, ZM + 1.6, ZM + 4.0), (0.75, 0.75, 0.78)); add("usb_c_shell", B(107.5, 116.5, 141.6, 149.0, ZM + 1.6, ZM + 4.8), (0.75, 0.75, 0.78))
+# Glyph on male pins (plastic E.MALE_PL under the Glyph) -> female headers soldered on the PCB (E.FEM_H tall, solder tails E.TAIL_DN under the board)
+PY = [102.69 + 1.27 + 2.54*i for i in range(16)]
+for nm, (xa, xb) in (("L", (100.57, 103.11)), ("R", (120.9, 123.44))):
+    add(f"female_hdr_{nm}", B(xa, xb, 102.69, 143.33, ZTOP, ZTOP + E.FEM_H), (0.05, 0.05, 0.05))
+    add(f"male_hdr_{nm}", B(xa, xb, 102.69, 143.33, ZTOP + E.FEM_H, ZG), (0.15, 0.15, 0.15))
+    px = (xa + xb)/2
+    add(f"male_pin_tails_{nm}", cq.Workplane("XY").add([B(px - 0.32, px + 0.32, y - 0.32, y + 0.32, ZG + E.GLY_T, ZG + E.GLY_T + E.TAIL_UP).val() for y in PY]), (0.85, 0.75, 0.3))
+    add(f"female_solder_tails_{nm}", cq.Workplane("XY").add([B(px - 0.32, px + 0.32, y - 0.32, y + 0.32, ZB - E.TAIL_DN, ZB).val() for y in PY]), (0.85, 0.75, 0.3))
+add("esp_can", B(104.3, 119.7, 99.0, 119.5, ZG + E.GLY_T, ZG + E.GLY_T + E.CAN_H), (0.75, 0.75, 0.78)); add("usb_c_shell", B(107.5, 116.5, 141.6, 149.0, ZG + E.GLY_T, ZG + E.GLY_T + E.SHELL_H), (0.75, 0.75, 0.78))
+# LiPo: not modelled (loose in the bay E.LIPO_Z0..E.LIPO_Z1 over the Glyph; the bay is checked in build_v5.py, 2 mm clear above and below)
+ZM = ZTOP + 2.6                                           # MPU module sits on M2 + nut + 2 washers
 m = B(127.8, 143.8, 129.1, 150.1, ZM, ZM + 1.6)
 for (x, y) in H_MPU: m = m.cut(CZ(x, y, 1.1, ZM - 1, ZM + 2))
 add("mpu_pcb", m, (0.1, 0.2, 0.6)); add("mpu_hdr", B(128.23, 130.77, 130.35, 148.85, ZTOP, ZM), (0.05, 0.05, 0.05)); add("mpu_chip", B(131.4, 137.4, 136.8, 142.8, ZM + 1.6, ZM + 2.5), (0.1, 0.1, 0.1))
@@ -46,10 +55,14 @@ def screw(x, y, zh, L, rs, rh, hh, down=True):          # head bottom at zh; sha
 for i, (x, y) in enumerate(E.POSTS):
     add(f"M3x6_post{i+1}", screw(x, y, ZTOP + 0.5, 6.0, 1.45, 2.8, 1.8), (0.72, 0.74, 0.78)); add(f"M3_washer_post{i+1}", washer(x, y, 7.0, 3.2, 0.5, ZTOP), (0.85, 0.86, 0.9))
     add(f"M3_insert_post{i+1}", ring(x, y, 2.09, 1.5, ZB - 5.0, ZB), (0.8, 0.6, 0.2))
-for i, (x, y) in enumerate(H_GLY + H_MPU):
-    add(f"M2x6_pillar{i+1}", screw(x, y, ZB, 6.0, 0.98, 1.9, 1.3, down=False), (0.72, 0.74, 0.78))      # head under the board, shank up
-    add(f"M2_pillar{i+1}_washerA", washer(x, y, 5.0, 2.1, 0.5, ZTOP), (0.85, 0.86, 0.9)); add(f"M2_pillar{i+1}_nut", ring(x, y, 2.3, 1.0, ZTOP + 0.5, ZTOP + 2.1).intersect(HEX(x, y, 4.0, ZTOP + 0.5, ZTOP + 2.1)), (0.7, 0.72, 0.76))
-    add(f"M2_pillar{i+1}_washerB", washer(x, y, 5.0, 2.1, 0.5, ZTOP + 2.1), (0.85, 0.86, 0.9))
+for i, (x, y) in enumerate(H_GLY):                          # Glyph: 4 x M2x11 standoffs (board top -> Glyph underside), M2x5 screw from under the board and from over the Glyph
+    add(f"M2_standoff11_{i+1}", ring(x, y, 2.0, 1.0, ZTOP, ZG), (0.8, 0.8, 0.82))
+    add(f"M2x5_under_{i+1}", screw(x, y, ZB, 5.0, 0.98, 1.9, 1.3, down=False), (0.72, 0.74, 0.78))
+    if i >= 2: add(f"M2x5_top_{i+1}", screw(x, y, ZG + E.GLY_T, 5.0, 0.98, 1.9, 1.3), (0.72, 0.74, 0.78))
+for i, (x, y) in enumerate(H_MPU):
+    add(f"M2x6_mpu_pillar{i+1}", screw(x, y, ZB, 6.0, 0.98, 1.9, 1.3, down=False), (0.72, 0.74, 0.78))      # head under the board, shank up
+    add(f"M2_mpu_pillar{i+1}_washerA", washer(x, y, 5.0, 2.1, 0.5, ZTOP), (0.85, 0.86, 0.9)); add(f"M2_mpu_pillar{i+1}_nut", ring(x, y, 2.3, 1.0, ZTOP + 0.5, ZTOP + 2.1).intersect(HEX(x, y, 4.0, ZTOP + 0.5, ZTOP + 2.1)), (0.7, 0.72, 0.76))
+    add(f"M2_mpu_pillar{i+1}_washerB", washer(x, y, 5.0, 2.1, 0.5, ZTOP + 2.1), (0.85, 0.86, 0.9))
 add("M2x6_slider_lock", screw(101.5, 164.8, E.PL1, 6.0, 0.98, 1.9, 1.3), (0.72, 0.74, 0.78)); add("M2_insert_lock", ring(101.5, 164.8, 1.59, 1.0, E.HB - 5.0, E.HB), (0.8, 0.6, 0.2))
 mtop = E.MZ0 + 18.8
 for i, d in enumerate((-E.HOLE_DX, E.HOLE_DX)):
@@ -72,6 +85,6 @@ for h in hits: print("  ", h)
 for n in ("M3x25_clamp1", "M3x25_clamp2"): print(n, "tip z", round(bbs[n].zmin, 2), "(slider underside", E.PL0, ")")
 mb = bbs["bo_motor_UNVERIFIED"]; print("motor z", round(mb.zmin, 2), round(mb.zmax, 2))
 if "--no-step" not in sys.argv:
-    asm = cq.Assembly(name="machine_ecg_v4_full")
+    asm = cq.Assembly(name="machine_ecg_v5_full")
     for n, (wk, c) in P.items(): asm.add(wk, name=n, color=cq.Color(*c))
-    asm.save(os.path.join(OUT, "full_assembly_v4.step")); print("step saved", os.path.getsize(os.path.join(OUT, "full_assembly_v4.step")))
+    asm.save(os.path.join(OUT, "full_assembly_v5.step")); print("step saved", os.path.getsize(os.path.join(OUT, "full_assembly_v5.step")))
