@@ -1,5 +1,9 @@
 # machine_ecg enclosures (rev 11 board)
 
+> **Current design is v4** (rev 9 board, floored base with 0.8 mm fillets, slider sharp): `build_v4.py`, `assembly_v4.py`,
+> `out/full_assembly_v4.step`, `out/v4_base.stl`, `out/v4_slider.stl`. Details and checks are in the repo-root
+> `CONTEXT.md` ("3D enclosure, v4"). The text below describes the older design and is not yet updated.
+
 Two printed enclosures, parts in `out/*.stl`, built by `build_enclosure.py` (CadQuery), renders by `render_enclosure.py [--all]`.
 
 | STL | What |

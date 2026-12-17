@@ -82,6 +82,26 @@ USB-C plug clearing D1 / the wire pads; LiPo plug fit on the Glyph; GY-521 on 3V
   falls as current rises.
 - Firmware not started (ESP32 Arduino core not installed).
 
+## 3D enclosure, v4 (17 Dec 2026, current)
+Folder `3d-case/enclosure/` (untracked, not committed). Sliding-case design, now an OPEN FRAME on the rev 9 board.
+- Files: `build_v4.py` (CadQuery, from build_v3.py), `assembly_v4.py` (from assembly_v3.py), outputs in `out/`:
+  `full_assembly_v4.step` (~2.8 MB: rev 9 PCB, base, slider, motor, hardware, 61 parts), `v4_base.stl`, `v4_slider.stl`,
+  `pcb_v9_kicad.step` (fresh kicad-cli export of the rev 9 board). v3 files are untouched.
+- Changes vs v3: floor removed (base is a frame with 3 post webs and 2 tie bars at KiCad y 98 and 122 replacing the wire
+  slot); slider top plate cut to side strips, cross straps and the ACS712 region; base: 2 mm floor restored, outer edges filleted 0.8 mm, 1.0 mm inner floor/wall and post-base fillets, 0.25 mm dovetail root fillets; slider edges still sharp (fillet pending)
+  (was 0.6). "Top and bottom face walls" was read as base floor + slider plate; the +-y ends were already open.
+- The v3 constants already matched rev 9 (outline x 100-145.5, y 97.5-160; M3 holes (141.5,101.5) (141.5,156.5)
+  (103.5,156.5); M2 Glyph holes; GY-521 holes (141.3,131.6) (141.3,147.6)), so only the PCB STEP source changed.
+- Checks: base 1 solid, slider 1 solid, 0.00 mm3 interference between them, all fit checks 0.00 (board+Glyph, ESP can,
+  USB-C shell and plug, MPU+screws, M3 heads, mic module, 6 mm probe, M3x25 screws); assembly has 0 interferences
+  above 0.02 mm3. Base bbox x 95.5-150, y 94.5-166.5, z 0-18; slider z 8.1-37.2.
+- NOT done / NOT verified: no render or visual check, no strength check of the thin straps and tie bars, post webs and
+  window edges are not filleted, nothing printed. `enclosure/README.md` core text still describes the older design
+  (see the v4 note at its top). `render_v3.py` and `export_full.py` were not adapted to v4.
+- CadQuery 2.8.0 venv (Python 3.11) lives in the session scratchpad (temp, may be gone): recreate with
+  `python -m venv cq; cq\Scripts\pip install cadquery`, run from `3d-case/enclosure` with `sys.path.insert(0,'.')`.
+- The KiCad PCB (rev 9) was opened in pcbnew for the user and was NOT modified; ERC/DRC state unchanged.
+
 ## History
 The v5 design (46 x 37 mm board, gerbers, routing scripts, old BOMs, reports, BUILD_PLAN, SPICE) was deleted on
 16 Dec 2026; it is in git commit d3520fc if needed.
