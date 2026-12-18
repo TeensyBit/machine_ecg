@@ -10,6 +10,15 @@
 #ifndef PIN_I2C_SCL
 #define PIN_I2C_SCL 13   // Glyph pad 5, net I2C_SCL
 #endif
+#ifndef PIN_I2S_SCK
+#define PIN_I2S_SCK 16   // Glyph pad 8, net I2S_SCK (J1 pin 2)
+#endif
+#ifndef PIN_I2S_WS
+#define PIN_I2S_WS 18    // Glyph pad 10, net I2S_WS (J1 pin 4)
+#endif
+#ifndef PIN_I2S_SD
+#define PIN_I2S_SD 17    // Glyph pad 9, net I2S_SD (J1 pin 3)
+#endif
 #ifndef PIN_MPU_INT
 #define PIN_MPU_INT 15   // Glyph pad 7, net MPU_INT
 #endif
@@ -26,8 +35,14 @@
 #define IMU_PKT_SAMPLES   18        // 18 x 12 B = 216 B, matches the BLE packet plan
 #define IMU_SETTLE_MS     100       // doc 3.1: ignore the first 100 ms after power-up
 
+// ---- Microphone (ICS-43434, LR -> GND = left slot) ----
+#define MIC_RATE_HZ       16000
+#define MIC_PKT_SAMPLES   112       // 112 x int16 = 224 B (doc 6.3)
+#define MIC_SETTLE_MS     250       // doc 3.2: discard mic start-up
+
 // ---- Packet types (doc 6.3) ----
 #define PKT_IMU     1
+#define PKT_MIC     2
 #define PKT_STATUS  6
 // flags
 #define FLAG_GAP    0x01   // samples were lost before this packet

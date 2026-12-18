@@ -9,6 +9,7 @@
 #include "config.h"
 #include "imu.h"
 #include "ble.h"
+#include "mic.h"
 
 static bool binaryMode = false;
 static bool streaming = false;
@@ -16,6 +17,8 @@ static uint16_t seqImu = 0, seqStat = 0;
 static uint32_t uartDrops = 0;
 static bool uartGap = false;
 static uint32_t lastStat = 0;
+static uint16_t seqMic = 0;
+static double micSumSq = 0; static uint32_t micN = 0; static int micPeak = 0;
 
 static void put16(uint8_t *p, uint16_t v) { p[0] = v; p[1] = v >> 8; }
 static void put32(uint8_t *p, uint32_t v) { p[0] = v; p[1] = v >> 8; p[2] = v >> 16; p[3] = v >> 24; }
@@ -39,6 +42,31 @@ static void sendImuBinary(const ImuBlock &b, uint16_t seq) {
   for (int i = 0; i < IMU_PKT_SAMPLES; i++)
     for (int k = 0; k < 6; k++) { put16(p, (uint16_t)b.s[i][k]); p += 2; }
   if (uartWrite(pkt, sizeof(pkt))) uartGap = false;
+}
+
+static void sendMicBinary(const MicPkt &m, uint16_t seq) {
+  uint8_t pkt[2 + 10 + MIC_PKT_SAMPLES * 2];
+  pkt[0] = 0xA5; pkt[1] = 0x5A;
+  pkt[2] = PKT_MIC; pkt[3] = m.flags | (uartGap ? FLAG_GAP : 0);
+  put16(&pkt[4], seq);
+  put32(&pkt[6], m.t0_us);
+  put16(&pkt[10], MIC_PKT_SAMPLES);
+  uint8_t *p = &pkt[12];
+  for (int i = 0; i < MIC_PKT_SAMPLES; i++) { put16(p, (uint16_t)m.s[i]); p += 2; }
+  if (uartWrite(pkt, sizeof(pkt))) uartGap = false;
+}
+
+// Drains the mic queue: BLE always, UART only in binary mode (text mode prints a level in the STAT line instead).
+static void pumpMic(bool stream) {
+  MicPkt m;
+  while (micGet(m)) {
+    if (!stream) continue;
+    for (int i = 0; i < MIC_PKT_SAMPLES; i++) { micSumSq += (double)m.s[i] * m.s[i]; if (abs(m.s[i]) > micPeak) micPeak = abs(m.s[i]); }
+    micN += MIC_PKT_SAMPLES;
+    bleSendMic(m, seqMic);
+    if (binaryMode) sendMicBinary(m, seqMic);
+    seqMic++;
+  }
 }
 
 static void sendImuText(const ImuBlock &b) {
@@ -72,9 +100,11 @@ static void sendStatus() {
     uartWrite(pkt, sizeof(pkt));
   } else {
     char l[160];
-    int n = snprintf(l, sizeof(l), "# STAT samples=%lu rate=%.1fHz overflow=%lu uart_drop=%lu sync_err=%lu who=0x%02X\n",
+    int n = snprintf(l, sizeof(l), "# STAT samples=%lu rate=%.1fHz overflow=%lu uart_drop=%lu sync_err=%lu who=0x%02X mic_pkts=%lu mic_drop=%lu mic_rms=%.0f mic_peak=%d\n",
                      (unsigned long)s.samples, s.rate_hz, (unsigned long)s.overflows,
-                     (unsigned long)uartDrops, (unsigned long)s.sync_errors, s.who_am_i);
+                     (unsigned long)uartDrops, (unsigned long)s.sync_errors, s.who_am_i,
+                     (unsigned long)micPackets(), (unsigned long)micDrops(), micN ? sqrt(micSumSq / micN) : 0.0, micPeak);
+    micSumSq = 0; micN = 0; micPeak = 0;
     uartWrite((const uint8_t *)l, n);
   }
 }
@@ -111,6 +141,8 @@ void setup() {
   }
   ImuStats s = imuStats();
   Serial.printf("# MPU-6050 found, WHO_AM_I=0x%02X (0x68 expected on a genuine part)\n", s.who_am_i);
+  if (!micBegin()) Serial.println("# ERROR: I2S mic init failed");
+  else Serial.println("# mic: ICS-43434 16 kHz left slot, SCK=16 WS=18 SD=17");
   bleBegin();
   Serial.println("# BLE advertising as " BLE_DEVICE_NAME);
   imuStart();
@@ -120,6 +152,7 @@ void setup() {
 
 void loop() {
   while (Serial.available()) handleCommand((char)Serial.read());
+  pumpMic(streaming);
   if (!streaming) { delay(5); return; }
 
   ImuBlock b;
@@ -128,6 +161,7 @@ void loop() {
     if (binaryMode) sendImuBinary(b, seqImu++);
     else { seqImu++; sendImuText(b); }
   }
+  pumpMic(true);
   if (millis() - lastStat >= 1000) {
     lastStat = millis();
     sendStatus();

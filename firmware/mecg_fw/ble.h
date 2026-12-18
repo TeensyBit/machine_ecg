@@ -1,18 +1,22 @@
-// BLE streaming of accelerometer x/y/z (GATT notify). Dashboard: tools/dashboard.html (Chrome/Edge, Web Bluetooth).
+// BLE streaming of all 6 IMU axes (GATT notify). Dashboard: tools/dashboard.html (Chrome/Edge, Web Bluetooth).
 #pragma once
 #include <stdint.h>
 #include "imu.h"
+#include "mic.h"
 
 #define BLE_DEVICE_NAME   "MECG-IMU"
 #define BLE_SERVICE_UUID  "6e400001-b5a3-f393-e0a9-e50e24dcca9e"
 #define BLE_IMU_CHAR_UUID "6e400002-b5a3-f393-e0a9-e50e24dcca9e"
+#define BLE_MIC_CHAR_UUID "6e400003-b5a3-f393-e0a9-e50e24dcca9e"
 
 // IMU notification payload (little-endian):
-//   type u8 (=1) | flags u8 | seq u16 | t0_us u32 | n u16 | n x { ax i16, ay i16, az i16 }   (raw counts)
-// 10 B header + 18 x 6 B = 118 B, needs ATT MTU >= 121 (we request 247).
+//   type u8 (=1) | flags u8 | seq u16 | t0_us u32 | n u16 | n x { ax, ay, az, gx, gy, gz : i16 each }   (raw counts)
+// 10 B header + 18 x 12 B = 226 B, needs ATT MTU >= 229 (we request 247).
+// MIC notification: type u8 (=2) | flags u8 | seq u16 | t0_us u32 | n u16 | n x int16.  10 + 224 = 234 B, needs MTU >= 237.
 #define BLE_HDR_BYTES 10
 
 void bleBegin();
 bool bleConnected();
 void bleSendImu(const ImuBlock &b, uint16_t seq);   // no-op when nobody is connected
+void bleSendMic(const MicPkt &m, uint16_t seq);
 uint32_t bleSent();
