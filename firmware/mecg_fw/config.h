@@ -1,0 +1,35 @@
+// machine_ecg firmware: board and stream configuration (see docs/firmware/FIRMWARE_REQUIREMENTS.md)
+#pragma once
+#include <stdint.h>
+
+// ---- Pins: rev 11 PCB (Glyph pad label Dn = GPIOn, from out/mech-ecg-hardware.net) ----
+// Override with -D on the build line if the IMU is wired differently (e.g. on a breadboard).
+#ifndef PIN_I2C_SDA
+#define PIN_I2C_SDA 14   // Glyph pad 6, net I2C_SDA
+#endif
+#ifndef PIN_I2C_SCL
+#define PIN_I2C_SCL 13   // Glyph pad 5, net I2C_SCL
+#endif
+#ifndef PIN_MPU_INT
+#define PIN_MPU_INT 15   // Glyph pad 7, net MPU_INT
+#endif
+
+// ---- IMU (MPU-6050) ----
+#define MPU_ADDR          0x68      // AD0 tied to GND
+#define I2C_HZ            400000    // MPU-6050 maximum
+#define IMU_RATE_HZ       1000      // 8 kHz / (1 + SMPLRT_DIV), DLPF_CFG = 0
+#define IMU_SMPLRT_DIV    7
+#define IMU_DLPF_CFG      0         // accel BW 260 Hz
+#define IMU_ACCEL_FS_SEL  1         // 0 = +-2 g, 1 = +-4 g (8192 LSB/g), 2 = +-8 g, 3 = +-16 g
+#define IMU_GYRO_FS_SEL   1         // 0 = +-250, 1 = +-500 dps (65.5 LSB/dps), 2 = +-1000, 3 = +-2000
+#define IMU_SAMPLE_BYTES  12        // accel xyz + gyro xyz, int16 each
+#define IMU_PKT_SAMPLES   18        // 18 x 12 B = 216 B, matches the BLE packet plan
+#define IMU_SETTLE_MS     100       // doc 3.1: ignore the first 100 ms after power-up
+
+// ---- Packet types (doc 6.3) ----
+#define PKT_IMU     1
+#define PKT_STATUS  6
+// flags
+#define FLAG_GAP    0x01   // samples were lost before this packet
+#define FLAG_FIRST  0x02   // first packet after START
+#define FLAG_FAULT  0x04   // sensor fault
