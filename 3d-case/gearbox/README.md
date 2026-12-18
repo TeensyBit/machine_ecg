@@ -1,3 +1,36 @@
+# Gearbox v4 (CURRENT, print-focused): read this first
+
+`build_gearbox_v4.py` -> `out_v4/`. Supersedes v3 (`build_gearbox_v3.py`, `out_v3/`) and v2 (`out/`), which stay only for reference.
+`build_full_rig.py` -> `out_v4/full_rig_G0_healthy.step/.stl` (ordered CASE_BASE + TOP_RIG_SLIDER + motor + screws + gearbox).
+
+## What changed vs v3
+| | v3 | v4 |
+|---|---|---|
+| plate + load arm | 2 parts, arm glued into a recess | **one printed body: `frame`** |
+| flexure | wall hung at z >= 10.8 over the gear (needs supports if fused) | wall stands on the bed from z = 0, **no overhang**, bends in the layer plane |
+| friction cap | R 10.2-10.6, Ø~21 | R 21.7-22.1, Ø~43-44 (so the wall sits outside the gear tips, 1.27 mm clear) |
+| plate | 4 mm, counterbore floor 1.0 | 5 mm, floor 1.6 (screw head stays under the gears even for a 3 mm socket head) |
+| keeper | blind hole bridged | printed hole-up (`keeper.stl` is already flipped) |
+| output gear | - | 0.8 mm shoulder so the big cap clears the input gear (0.8 mm) |
+
+## Print list (every job prints flat, no supports; CAD overhang scan = none for every part)
+1. `fit_coupon` first (shaft/pin bore fit; edit `BORE_OFFSET` / `BORE_OUT` if needed)
+2. `frame` (55 x 46 x 24): 0.2 mm layers, **5 perimeters**, 25 % infill, outer wall <= 40 mm/s, plate face on the bed. The 2 mm flexure wall must be 5 solid lines: check the slicer preview. PETG is a good choice (less creep under the preload).
+3. `gears_<variant>` (both gears in one job), start with G0
+4. `load_cap_L1/L2/L3` (one job), `keeper`
+
+## Load estimate (UNVERIFIED, PLA E ~2.8 GPa): wall k ~ 4.2 N/mm, root stress ~5.6 MPa, output torque ~7 / 15 / 22 N.mm for L1/L2/L3.
+Printing tolerance (+-0.1 mm on a cap radius) shifts these by a few N.mm: measure with the real motor current and calibrate.
+Take the cap off between sessions so the wall does not creep.
+
+## Checked in CAD (not printed)
+- All gear pairs: 0 overlap with frame, caps and keeper; mesh min gap G0 0.176 mm; cap-to-input-gear 0.8 mm; wall-to-gear 1.27 mm.
+- Against the ordered CASE_BASE.stl / TOP_RIG_SLIDER.stl, motor model and the two M3x25: 0.0 mm3 overlap; screw tip 0.7 mm below the slider underside; closest approach 3.25 mm.
+- Not verified: motor dimensions (downloaded model), wall stiffness, vibration of the frame (it overhangs the motor by ~20 mm sideways), glue joint.
+
+---
+(v3 notes below, superseded)
+
 # Gearbox test fixture v3 (modular, sits on the ordered v5 rig)
 
 Two printed spur gears (module 1.5, 18:25 teeth) between the BO motor shaft and a 3-step friction load, with 5 wear levels and a
