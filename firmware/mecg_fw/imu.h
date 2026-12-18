@@ -23,3 +23,4 @@ void imuStop();
 // Wait up to timeout_ms for a full block. Returns true and fills `out` when one is ready.
 bool imuReadBlock(ImuBlock &out, uint32_t timeout_ms);
 ImuStats imuStats();
+bool imuDieTemp(int16_t &raw);   // MPU-6050 TEMP_OUT raw; C = raw / 340 + 36.53. Call from the loop thread only (I2C).

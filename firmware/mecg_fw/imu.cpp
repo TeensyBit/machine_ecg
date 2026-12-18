@@ -171,3 +171,10 @@ bool imuReadBlock(ImuBlock &out, uint32_t timeout_ms) {
 }
 
 ImuStats imuStats() { return st; }
+
+bool imuDieTemp(int16_t &raw) {
+  uint8_t b[2];
+  if (!rd(0x41, b, 2)) return false;       // TEMP_OUT_H, TEMP_OUT_L
+  raw = (int16_t)((b[0] << 8) | b[1]);
+  return true;
+}

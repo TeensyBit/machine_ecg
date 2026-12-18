@@ -19,7 +19,7 @@
   select{background:var(--card);color:var(--fg);border:1px solid #3a4552;border-radius:6px;padding:6px}
   @media(max-width:800px){.grid{grid-template-columns:1fr}}
 </style></head><body>
-<h1>machine_ecg: IMU (6 axes) and microphone over BLE</h1>
+<h1>machine_ecg: IMU (6 axes), microphone and temperature over BLE</h1>
 <div class="bar">
   <button id="btn">Connect</button>
   <label>Window <select id="win"><option value="2">2 s</option><option value="5" selected>5 s</option><option value="10">10 s</option></select></label>
@@ -29,6 +29,7 @@
   <span>Sample rate <b id="vr">â€“</b> Hz</span>
   <span>|a| <b id="vm">â€“</b> g</span>
   <span>Mic rate <b id="mr">â€“</b> Hz</span><span>Mic lost <b id="mg">0</b> of <b id="mp">0</b></span>
+  <span>Probe <b id="tp">–</b> °C</span><span>MPU die <b id="td">–</b> °C</span>
   <span>Lost packets <b id="vg">0</b> of <b id="vp">0</b></span>
 </div>
 <div class="grid" id="grid"></div>
@@ -37,7 +38,7 @@
   <div class="plot"><div class="hd"><span class="nm" style="color:#ffd54f">Mic spectrum <small style="color:var(--mut)">(FFT 2048, Hann, normalized to peak = 1)</small></span><span class="val" id="mpk" style="color:#ffd54f">â€“</span></div><canvas id="mfft"></canvas></div>
 </div>
 <script>
-const SVC='6e400001-b5a3-f393-e0a9-e50e24dcca9e', CHR='6e400002-b5a3-f393-e0a9-e50e24dcca9e', MCHR='6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+const SVC='6e400001-b5a3-f393-e0a9-e50e24dcca9e', CHR='6e400002-b5a3-f393-e0a9-e50e24dcca9e', MCHR='6e400003-b5a3-f393-e0a9-e50e24dcca9e', TCHR='6e400004-b5a3-f393-e0a9-e50e24dcca9e';
 const FS=1000, MAXN=FS*10, HDR=10;
 // scales must match config.h: accel +-4 g (8192 LSB/g), gyro +-500 dps (65.5 LSB/dps)
 const AX=[
@@ -117,6 +118,12 @@ function drawMic(){
   if(now-mtWin>=1000){$('mr').textContent=Math.round(msWin*1000/(now-mtWin));msWin=0;mtWin=now;}
 }
 
+// ---- temperature: 1 Hz, DS18B20 in 1/16 C (0x8000 = invalid), MPU-6050 die temp raw (C = raw/340 + 36.53) ----
+function onTemp(ev){
+  const d=ev.target.value, ds=d.getInt16(HDR,true), die=d.getInt16(HDR+2,true);
+  $('tp').textContent=ds===-32768?'no probe':(ds/16).toFixed(2);
+  $('td').textContent=(die/340+36.53).toFixed(1);
+}
 function onPacket(ev){
   const d=ev.target.value, n=d.getUint16(8,true), seq=d.getUint16(2,true);
   if(lastSeq>=0){const gap=(seq-lastSeq-1)&0xffff; if(gap&&gap<1000) lost+=gap;}
@@ -143,6 +150,9 @@ async function connect(){
     mlast=-1;mlost=0;mpk=0;
     mch.addEventListener('characteristicvaluechanged',onMic);
     await mch.startNotifications();
+    try{const tch=await (await srv.getPrimaryService(SVC)).getCharacteristic(TCHR);
+      tch.addEventListener('characteristicvaluechanged',onTemp);await tch.startNotifications();
+    }catch(e){$('tp').textContent='n/a (reflash)';}
     $('status').textContent='Streaming from '+device.name;
     $('btn').textContent='Disconnect';
   }catch(e){$('status').textContent='Error: '+e.message;}

@@ -10,6 +10,7 @@
 #include "imu.h"
 #include "ble.h"
 #include "mic.h"
+#include "temp.h"
 
 static bool binaryMode = false;
 static bool streaming = false;
@@ -17,7 +18,7 @@ static uint16_t seqImu = 0, seqStat = 0;
 static uint32_t uartDrops = 0;
 static bool uartGap = false;
 static uint32_t lastStat = 0;
-static uint16_t seqMic = 0;
+static uint16_t seqMic = 0, seqTemp = 0;
 static double micSumSq = 0; static uint32_t micN = 0; static int micPeak = 0;
 
 static void put16(uint8_t *p, uint16_t v) { p[0] = v; p[1] = v >> 8; }
@@ -67,6 +68,29 @@ static void pumpMic(bool stream) {
     if (binaryMode) sendMicBinary(m, seqMic);
     seqMic++;
   }
+}
+
+// Once per second: DS18B20 (1/16 C) plus MPU-6050 die temperature. UART text mode prints "# TEMP ..." lines.
+static void pumpTemp() {
+  TempReading r;
+  if (!tempGet(r)) return;
+  int16_t die = TEMP_INVALID;
+  if (!imuDieTemp(die)) die = TEMP_INVALID;
+  bleSendTemp(r.t_us, r.flags, r.raw, die, seqTemp);
+  if (binaryMode) {
+    uint8_t pkt[2 + 10 + 4];
+    pkt[0] = 0xA5; pkt[1] = 0x5A; pkt[2] = PKT_TEMP; pkt[3] = r.flags | (uartGap ? FLAG_GAP : 0);
+    put16(&pkt[4], seqTemp); put32(&pkt[6], r.t_us); put16(&pkt[10], 2);
+    put16(&pkt[12], (uint16_t)r.raw); put16(&pkt[14], (uint16_t)die);
+    uartWrite(pkt, sizeof(pkt));
+  } else {
+    char l[96];
+    int n;
+    if (r.raw == TEMP_INVALID) n = snprintf(l, sizeof(l), "# TEMP probe=INVALID (no probe or CRC error, errors=%lu) mpu_die=%.1fC\n", (unsigned long)tempErrors(), die == TEMP_INVALID ? 0.0f : die / 340.0f + 36.53f);
+    else n = snprintf(l, sizeof(l), "# TEMP probe=%.2fC mpu_die=%.1fC\n", r.raw / 16.0f, die == TEMP_INVALID ? 0.0f : die / 340.0f + 36.53f);
+    uartWrite((const uint8_t *)l, n);
+  }
+  seqTemp++;
 }
 
 static void sendImuText(const ImuBlock &b) {
@@ -143,6 +167,8 @@ void setup() {
   Serial.printf("# MPU-6050 found, WHO_AM_I=0x%02X (0x68 expected on a genuine part)\n", s.who_am_i);
   if (!micBegin()) Serial.println("# ERROR: I2S mic init failed");
   else Serial.println("# mic: ICS-43434 16 kHz left slot, SCK=16 WS=18 SD=17");
+  if (!tempBegin()) Serial.println("# ERROR: temperature task failed to start");
+  else Serial.println("# temp: DS18B20 on 1-Wire, GPIO9, 1 Hz");
   bleBegin();
   Serial.println("# BLE advertising as " BLE_DEVICE_NAME);
   imuStart();
@@ -162,6 +188,7 @@ void loop() {
     else { seqImu++; sendImuText(b); }
   }
   pumpMic(true);
+  pumpTemp();
   if (millis() - lastStat >= 1000) {
     lastStat = millis();
     sendStatus();

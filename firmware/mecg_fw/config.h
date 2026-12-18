@@ -19,6 +19,9 @@
 #ifndef PIN_I2S_SD
 #define PIN_I2S_SD 17    // Glyph pad 9, net I2S_SD (J1 pin 3)
 #endif
+#ifndef PIN_OW_DQ
+#define PIN_OW_DQ 9      // Glyph pad 21 (D9), net OW_DQ, DS18B20 data + 4.7 k pull-up (R1)
+#endif
 #ifndef PIN_MPU_INT
 #define PIN_MPU_INT 15   // Glyph pad 7, net MPU_INT
 #endif
@@ -43,6 +46,7 @@
 // ---- Packet types (doc 6.3) ----
 #define PKT_IMU     1
 #define PKT_MIC     2
+#define PKT_TEMP    4      // n = 2: DS18B20 (int16, 1/16 C, 0x8000 = invalid) | MPU-6050 die temp (int16 raw)
 #define PKT_STATUS  6
 // flags
 #define FLAG_GAP    0x01   // samples were lost before this packet
