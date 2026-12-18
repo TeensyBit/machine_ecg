@@ -43,9 +43,14 @@
 #define MIC_PKT_SAMPLES   112       // 112 x int16 = 224 B (doc 6.3)
 #define MIC_SETTLE_MS     250       // doc 3.2: discard mic start-up
 
+// ---- Motor current (ACS712 on ISENSE = GPIO10 = ADC1_CH9) ----
+#define CUR_RATE_HZ       4000      // 20 kSPS ADC, averaged 5:1
+#define CUR_PKT_SAMPLES   112       // 112 x uint16 = 224 B (doc 6.3)
+
 // ---- Packet types (doc 6.3) ----
 #define PKT_IMU     1
 #define PKT_MIC     2
+#define PKT_CUR     3      // n = 112 x uint16 raw ADC counts (falls as current rises)
 #define PKT_TEMP    4      // n = 2: DS18B20 (int16, 1/16 C, 0x8000 = invalid) | MPU-6050 die temp (int16 raw)
 #define PKT_STATUS  6
 // flags

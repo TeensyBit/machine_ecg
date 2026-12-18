@@ -11,6 +11,7 @@
 #include "ble.h"
 #include "mic.h"
 #include "temp.h"
+#include "cur.h"
 
 static bool binaryMode = false;
 static bool streaming = false;
@@ -18,7 +19,8 @@ static uint16_t seqImu = 0, seqStat = 0;
 static uint32_t uartDrops = 0;
 static bool uartGap = false;
 static uint32_t lastStat = 0;
-static uint16_t seqMic = 0, seqTemp = 0;
+static uint16_t seqMic = 0, seqTemp = 0, seqCur = 0;
+static double curSum = 0; static uint32_t curN = 0; static int curMin = 4095, curMax = 0;
 static double micSumSq = 0; static uint32_t micN = 0; static int micPeak = 0;
 
 static void put16(uint8_t *p, uint16_t v) { p[0] = v; p[1] = v >> 8; }
@@ -67,6 +69,31 @@ static void pumpMic(bool stream) {
     bleSendMic(m, seqMic);
     if (binaryMode) sendMicBinary(m, seqMic);
     seqMic++;
+  }
+}
+
+static void sendCurBinary(const CurPkt &c, uint16_t seq) {
+  uint8_t pkt[2 + 10 + CUR_PKT_SAMPLES * 2];
+  pkt[0] = 0xA5; pkt[1] = 0x5A;
+  pkt[2] = PKT_CUR; pkt[3] = c.flags | (uartGap ? FLAG_GAP : 0);
+  put16(&pkt[4], seq);
+  put32(&pkt[6], c.t0_us);
+  put16(&pkt[10], CUR_PKT_SAMPLES);
+  uint8_t *p = &pkt[12];
+  for (int i = 0; i < CUR_PKT_SAMPLES; i++) { put16(p, c.s[i]); p += 2; }
+  if (uartWrite(pkt, sizeof(pkt))) uartGap = false;
+}
+
+// Drains the current queue: BLE always, UART only in binary mode (text mode reports mean/min/max in the STAT line).
+static void pumpCur(bool stream) {
+  CurPkt c;
+  while (curGet(c)) {
+    if (!stream) continue;
+    for (int i = 0; i < CUR_PKT_SAMPLES; i++) { curSum += c.s[i]; if (c.s[i] < curMin) curMin = c.s[i]; if (c.s[i] > curMax) curMax = c.s[i]; }
+    curN += CUR_PKT_SAMPLES;
+    bleSendCur(c, seqCur);
+    if (binaryMode) sendCurBinary(c, seqCur);
+    seqCur++;
   }
 }
 
@@ -123,12 +150,13 @@ static void sendStatus() {
     pkt[30] = s.who_am_i; pkt[31] = 0;
     uartWrite(pkt, sizeof(pkt));
   } else {
-    char l[160];
-    int n = snprintf(l, sizeof(l), "# STAT samples=%lu rate=%.1fHz overflow=%lu uart_drop=%lu sync_err=%lu who=0x%02X mic_pkts=%lu mic_drop=%lu mic_rms=%.0f mic_peak=%d\n",
+    char l[240];
+    int n = snprintf(l, sizeof(l), "# STAT samples=%lu rate=%.1fHz overflow=%lu uart_drop=%lu sync_err=%lu who=0x%02X mic_pkts=%lu mic_drop=%lu mic_rms=%.0f mic_peak=%d cur_pkts=%lu cur_drop=%lu cur_mean=%.0f cur_min=%d cur_max=%d\n",
                      (unsigned long)s.samples, s.rate_hz, (unsigned long)s.overflows,
                      (unsigned long)uartDrops, (unsigned long)s.sync_errors, s.who_am_i,
-                     (unsigned long)micPackets(), (unsigned long)micDrops(), micN ? sqrt(micSumSq / micN) : 0.0, micPeak);
-    micSumSq = 0; micN = 0; micPeak = 0;
+                     (unsigned long)micPackets(), (unsigned long)micDrops(), micN ? sqrt(micSumSq / micN) : 0.0, micPeak,
+                     (unsigned long)curPackets(), (unsigned long)curDrops(), curN ? curSum / curN : 0.0, curN ? curMin : 0, curMax);
+    micSumSq = 0; micN = 0; micPeak = 0; curSum = 0; curN = 0; curMin = 4095; curMax = 0;
     uartWrite((const uint8_t *)l, n);
   }
 }
@@ -169,6 +197,8 @@ void setup() {
   else Serial.println("# mic: ICS-43434 16 kHz left slot, SCK=16 WS=18 SD=17");
   if (!tempBegin()) Serial.println("# ERROR: temperature task failed to start");
   else Serial.println("# temp: DS18B20 on 1-Wire, GPIO9, 1 Hz");
+  if (!curBegin()) Serial.println("# ERROR: ADC continuous init failed");
+  else Serial.println("# current: ACS712 on GPIO10 (ADC1_CH9), 20 kSPS averaged to 4 kSPS");
   bleBegin();
   Serial.println("# BLE advertising as " BLE_DEVICE_NAME);
   imuStart();
@@ -179,6 +209,7 @@ void setup() {
 void loop() {
   while (Serial.available()) handleCommand((char)Serial.read());
   pumpMic(streaming);
+  pumpCur(streaming);
   if (!streaming) { delay(5); return; }
 
   ImuBlock b;
@@ -188,6 +219,7 @@ void loop() {
     else { seqImu++; sendImuText(b); }
   }
   pumpMic(true);
+  pumpCur(true);
   pumpTemp();
   if (millis() - lastStat >= 1000) {
     lastStat = millis();

@@ -10,6 +10,7 @@ static BLEServer *server = nullptr;
 static BLECharacteristic *imuChar = nullptr;
 static BLECharacteristic *micChar = nullptr;
 static BLECharacteristic *tempChar = nullptr;
+static BLECharacteristic *curChar = nullptr;
 static volatile bool connected = false;
 static uint32_t sent = 0;
 
@@ -33,6 +34,8 @@ void bleBegin() {
   micChar->addDescriptor(new BLE2902());
   tempChar = svc->createCharacteristic(BLE_TEMP_CHAR_UUID, BLECharacteristic::PROPERTY_NOTIFY);
   tempChar->addDescriptor(new BLE2902());
+  curChar = svc->createCharacteristic(BLE_CUR_CHAR_UUID, BLECharacteristic::PROPERTY_NOTIFY);
+  curChar->addDescriptor(new BLE2902());
   svc->start();
   BLEAdvertising *adv = BLEDevice::getAdvertising();
   adv->addServiceUUID(BLE_SERVICE_UUID);
@@ -69,6 +72,20 @@ void bleSendMic(const MicPkt &m, uint16_t seq) {
   for (int i = 0; i < MIC_PKT_SAMPLES; i++) { uint16_t v = (uint16_t)m.s[i]; *p++ = v; *p++ = v >> 8; }
   micChar->setValue(pkt, sizeof(pkt));
   micChar->notify();
+  sent++;
+}
+
+void bleSendCur(const CurPkt &c, uint16_t seq) {
+  if (!connected) return;
+  uint8_t pkt[BLE_HDR_BYTES + CUR_PKT_SAMPLES * 2];
+  pkt[0] = PKT_CUR; pkt[1] = c.flags;
+  pkt[2] = seq; pkt[3] = seq >> 8;
+  pkt[4] = c.t0_us; pkt[5] = c.t0_us >> 8; pkt[6] = c.t0_us >> 16; pkt[7] = c.t0_us >> 24;
+  pkt[8] = CUR_PKT_SAMPLES; pkt[9] = 0;
+  uint8_t *p = &pkt[BLE_HDR_BYTES];
+  for (int i = 0; i < CUR_PKT_SAMPLES; i++) { uint16_t v = c.s[i]; *p++ = v; *p++ = v >> 8; }
+  curChar->setValue(pkt, sizeof(pkt));
+  curChar->notify();
   sent++;
 }
 
