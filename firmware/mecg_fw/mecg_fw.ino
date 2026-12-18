@@ -8,6 +8,7 @@
 #include <Arduino.h>
 #include "config.h"
 #include "imu.h"
+#include "ble.h"
 
 static bool binaryMode = false;
 static bool streaming = false;
@@ -110,6 +111,8 @@ void setup() {
   }
   ImuStats s = imuStats();
   Serial.printf("# MPU-6050 found, WHO_AM_I=0x%02X (0x68 expected on a genuine part)\n", s.who_am_i);
+  bleBegin();
+  Serial.println("# BLE advertising as " BLE_DEVICE_NAME);
   imuStart();
   streaming = true;
   lastStat = millis();
@@ -121,6 +124,7 @@ void loop() {
 
   ImuBlock b;
   if (imuReadBlock(b, 25)) {
+    bleSendImu(b, seqImu);
     if (binaryMode) sendImuBinary(b, seqImu++);
     else { seqImu++; sendImuText(b); }
   }

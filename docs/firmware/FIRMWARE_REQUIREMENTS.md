@@ -11,10 +11,10 @@ real gearbox, which is still being 3D printed. The firmware has not been started
 ## 1. Hardware the firmware talks to (rev 9)
 
 - MCU: ESP32-S3 Glyph. Dual core. Powered by LiPo or USB-C.
-- IMU: GY-521 MPU-6050, I2C address 0x68 (AD0 to GND). SDA = IO4, SCL = IO5, INT = IO8.
-- Mic: ICS-43434, I2S, LR pin to GND so data is on the LEFT slot. SCK = IO15, WS = IO16, SD = IO17.
-- Temperature: DS18B20 probe on 1-Wire, IO18, 4.7 k pull-up (R1).
-- Current: ACS712 module on IO2 (ADC1_CH1). Output = VCC/2 minus sensitivity x current, so the reading FALLS as
+- IMU: GY-521 MPU-6050, I2C address 0x68 (AD0 to GND). SDA = IO14, SCL = IO13, INT = IO15 (rev 11 pin map; INT is wired but unused by the firmware).
+- Mic: ICS-43434, I2S, LR pin to GND so data is on the LEFT slot. SCK = IO16, WS = IO18, SD = IO17.
+- Temperature: DS18B20 probe on 1-Wire, IO9, 4.7 k pull-up (R1).
+- Current: ACS712 module on IO10 (ISENSE). Output = VCC/2 minus sensitivity x current, so the reading FALLS as
   current rises. Sensitivity depends on the module: 185 mV/A (05B), 100 mV/A (20A), 66 mV/A (30A). Use 12 dB attenuation.
 - No buttons or LEDs are routed on the puck. Anything the user must press has to come from the PC over BLE.
 
@@ -24,7 +24,7 @@ real gearbox, which is still being 3D printed. The firmware has not been started
 |---|---|---|---|---|
 | IMU | MPU-6050 accel x,y,z + gyro x,y,z | 1000 Hz | 6 x int16 | 12.0 kB/s |
 | MIC | ICS-43434 | 16 000 Hz | 1 x int16 | 32.0 kB/s |
-| CUR | ACS712 on IO2 | 4000 Hz | 1 x uint16 (raw ADC counts) | 8.0 kB/s |
+| CUR | ACS712 on IO10 | 4000 Hz | 1 x uint16 (raw ADC counts) | 8.0 kB/s |
 | TEMP | DS18B20 | 1 Hz | int16, 0.0625 C per count | 2 B/s |
 | TEMP2 | MPU-6050 die temperature | 1 Hz | int16 raw | 2 B/s |
 | STATUS | battery, drops, rates, flags | 1 Hz | see section 7 | about 40 B/s |
@@ -49,13 +49,13 @@ Total payload about 52 kB/s. With a 10-byte header per packet the on-air payload
   ablation whether the gyro adds anything. It must be switchable off from the PC (IMU then 6 B per sample, 6 kB/s).
 - Read path: FIFO with accel and gyro enabled (12 B per sample, FIFO holds 1024 B = 85 samples = 85 ms).
   The MPU-6050 has no FIFO watermark interrupt, only DATA_READY and FIFO overflow. So:
-  1. Enable DATA_READY on IO8. The ISR only stores `esp_timer_get_time()` and increments a counter.
-  2. A task reads the FIFO count (0x72/0x73) and burst-reads it every 18 ms (about 18 samples, 216 B).
-  3. Check the FIFO overflow flag every read. On overflow: reset the FIFO, set the `overflow` flag on the next packet,
-     and count it. Never hide it.
+  The interrupt is NOT used. Timestamps are calculated forward: sample k is stamped start + k x 1 ms, where start is
+  read from esp_timer right after the FIFO is enabled (decision 18 Dec 2026).
+  1. A task polls the FIFO count (0x72/0x73) and burst-reads 216 B (18 samples) whenever at least that much is available.
+  2. The FIFO fill is only a sanity check (re-anchor if it disagrees by more than 50 samples) and overflow detector.
+  3. On overflow: reset the FIFO, set the `overflow` flag on the next packet, and count it. Never hide it.
 - I2C at 400 kHz (the MPU-6050 maximum). Bus load is about 25-30%.
-- The MPU-6050 uses its own oscillator, so its true rate is not exactly 1000 Hz. Use the IO8 interrupt timestamps to
-  measure the real rate over a window and report it in STATUS. The PC will resample using it.
+- Measured rate is computed from the sample count per second and reported in STATUS (1000.0 Hz on the bench).
 - Mounting: the puck is fixed to the printed frame. The firmware does not rotate axes. The PC handles orientation.
 - Discard the first 100 ms after power-up or reconfiguration (filter settling). **[verify]**
 
@@ -71,7 +71,7 @@ Total payload about 52 kB/s. With a 10-byte header per packet the on-air payload
   This is a fallback if the BLE link cannot carry the full stream.
 - The I2S clock comes from the ESP32 itself, so mic timing is exact relative to `esp_timer`.
 
-### 3.3 Motor current (ACS712 on IO2): 4000 samples per second [verify]
+### 3.3 Motor current (ACS712 on IO10): 4000 samples per second [verify]
 - Why this rate: the brushed motor current has a ripple at the commutation frequency and at the gear-mesh rate. These are
   the "current ripple" features in the plan. 4 kSPS captures up to 2 kHz. The ACS712 itself is good to tens of kHz.
 - Acquire with the ESP32-S3 ADC1 in continuous (DMA) mode at 20 kSPS, then average 5 samples to give 4 kSPS. Averaging
@@ -159,7 +159,7 @@ STOP must stop all sensor tasks within 100 ms. START must begin all streams with
 
 ### 6.5 STATUS contents (1 Hz and on request)
 Firmware version, state (IDLE, STREAMING, ERROR), uptime, battery voltage, BLE MTU and PHY in use, connection interval,
-per-stream packets sent and packets dropped, IMU overflow count, measured IMU rate in Hz (from IO8), accel and gyro ranges,
+per-stream packets sent and packets dropped, IMU overflow count, measured IMU rate in Hz (from the forward timeline), accel and gyro ranges,
 ADC zero count, ADC calibration scheme, current range, error flags (IMU not found, mic no data, probe missing, ADC zero
 out of range), free heap.
 
@@ -189,7 +189,7 @@ out of range), free heap.
    the sequence numbers. Pass: no gaps, at least 60 kB/s sustained.
 2. IMU: with the motor off the puck on a table, 1 g on the vertical axis within 5%. Tap test shows the same pulse on
    accel and, within 2 ms, on the mic.
-3. IMU rate: the measured rate from IO8 is within 2% of 1000 Hz and is reported in STATUS.
+3. IMU rate: the measured rate is within 2% of 1000 Hz and is reported in STATUS.
 4. Mic: a 1 kHz tone from a phone shows a clean peak at 1 kHz in the PC FFT, no steps or clicks at packet borders.
 5. Current: `CAL_ZERO` with the motor off gives a stable zero. Running the motor drops the count by roughly
    sensitivity x current. Turning the motor on and off is visible within one packet.

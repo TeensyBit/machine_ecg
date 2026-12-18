@@ -1,4 +1,4 @@
-# machine_ecg: project context (updated 2026-12-16)
+# machine_ecg: project context (updated 2026-12-18)
 
 PCB Cupid Hardware Hackathon 4.0, Coimbatore, 16-19 Dec 2026, Team 53.
 Pocket-sized clip-on retrofit predictive-maintenance puck ("ECG for machines"): learns a machine's normal
@@ -26,8 +26,8 @@ Rules and learned conventions: `CLAUDE.md`.
   J3 (5V IN) and J4 (MOTOR) (2 wire pads 4.6 mm pitch, 0.9 mm drill, for ~0.5 mm2 wire), J5 (ACS712 lead, like J2)
   are plain plated pads;
   wires go in from the bottom (pin names on the bottom silk) and are soldered.
-- U1 Glyph ESP32-S3 (on male headers): IO4 SDA, IO5 SCL, IO8 MPU_INT, IO15/16/17 I2S SCK/WS/SD, IO18 1-Wire,
-  IO2 (A2, ADC1_CH1, symbol pad 25) ISENSE.
+- U1 Glyph ESP32-S3 (on male headers), REV 11 pin map from out/mech-ecg-hardware.net (the rev 9 pins above in older notes are wrong):
+  IO14 I2C_SDA, IO13 I2C_SCL, IO15 MPU_INT, IO16 I2S_SCK, IO18 I2S_WS, IO17 I2S_SD, IO9 OW_DQ (1-Wire), IO10 ISENSE.
 - U2 GY-521 MPU-6050 on board (3V3 via its LDO, AD0 -> GND = 0x68).
 - Off-board sensors on soldered leads: J1 MIC (G-SENSE ICS-43434, LR -> GND), J2 TEMP (DS18B20 probe);
   R1 4.7k 1-Wire pull-up, standing (NOT in the order, buy locally).
@@ -80,7 +80,14 @@ USB-C plug clearing D1 / the wire pads; LiPo plug fit on the Glyph; GY-521 on 3V
   plots.py produce images/sim_*. The sim still models a table fan and mentions BUILD_PLAN (deleted; in git history).
 - ACS712 on IO2 (ADC1): use 12 dB attenuation; zero-current reading = VCC/2 (calibrate at motor off), reading
   falls as current rises.
-- Firmware not started (ESP32 Arduino core not installed).
+- Firmware block 1 (IMU + BLE) DONE and bench-tested 18 Dec 2026, branch `firmware`, folder firmware/mecg_fw (Arduino sketch).
+  Build: Arduino CLI, FQBN esp32:esp32:esp32s3:CDCOnBoot=cdc,USBMode=hwcdc, core 3.3.12; Glyph is on COM4 (native USB).
+  MPU-6050 at 1 kHz via FIFO polling, NO interrupt: timestamps = start + k x 1 ms. Measured 1000.0 Hz, 0 overflow, 0 sync_err.
+  Streams over USB serial (S/X/T/B/P/? commands) and BLE (device MECG-IMU, accel xyz, 18 samples/packet).
+  Dashboard: firmware/mecg_fw/tools/dashboard.html (Chrome/Edge Web Bluetooth). BLE link and dashboard NOT yet verified end to end.
+  Open: a -373 ms timestamp jump seen once just after reset; binary UART mode untested; imu_reader.py not written.
+  Next blocks: current (ISENSE), temperature (1-Wire), mic (I2S), then the full BLE packet set from docs/firmware/FIRMWARE_REQUIREMENTS.md.
+
 
 ## 3D enclosure, v4 (17 Dec 2026, current)
 Folder `3d-case/enclosure/` (untracked, not committed). Sliding-case design, now an OPEN FRAME on the rev 9 board.
