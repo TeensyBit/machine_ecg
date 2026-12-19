@@ -20,8 +20,8 @@
 // enabled, so sample k is stamped  startUs + k * 1e6 / IMU_RATE_HZ  (a forward calculation).
 // The FIFO is only polled for data; its fill level is used to detect lost samples, never for timestamps.
 static const uint32_t SAMPLE_US       = 1000000UL / IMU_RATE_HZ;
-static const uint32_t FIFO_FULL_BYTES = 1008;    // 84 samples; at or above this we assume overflow
-static const int32_t  DEPTH_TOL       = 50;      // samples; FIFO fill vs elapsed time beyond this = lost/extra data
+static const uint32_t FIFO_FULL_BYTES = 1008;    // 84 samples (84 ms); at or above this we assume overflow
+static const int32_t  DEPTH_TOL       = 12;      // samples; FIFO fill vs elapsed time beyond this = lost/extra data
 
 static uint32_t nextT = 0;                       // timestamp of the next FIFO sample to be read
 static bool     pendingGap = false, firstPkt = true, running = false;
@@ -63,8 +63,8 @@ bool imuBegin() {
   wr(R_INT_ENABLE, 0x00);                        // interrupt output unused
   wr(R_FIFO_EN, 0x00);
   wr(R_USER_CTRL, 0x00);
-  wr(R_CONFIG, IMU_DLPF_CFG);                    // DLPF_CFG 0: 8 kHz gyro base rate, accel BW 260 Hz
-  wr(R_SMPLRT_DIV, IMU_SMPLRT_DIV);              // 8000 / (1 + 7) = 1000 Hz
+  wr(R_CONFIG, IMU_DLPF_CFG);                    // DLPF_CFG 1: 1 kHz base rate, accel BW 184 Hz
+  wr(R_SMPLRT_DIV, IMU_SMPLRT_DIV);              // 1000 / (1 + 0) = 1000 Hz
   wr(R_GYRO_CONFIG, IMU_GYRO_FS_SEL << 3);
   wr(R_ACCEL_CONFIG, IMU_ACCEL_FS_SEL << 3);
   delay(IMU_SETTLE_MS);                          // settling, nothing is captured yet
@@ -131,7 +131,7 @@ bool imuReadBlock(ImuBlock &out, uint32_t timeout_ms) {
 
   // Sanity check only: the FIFO fill should match the time elapsed since nextT. Large disagreement = lost data.
   uint32_t inFifo = bytes / IMU_SAMPLE_BYTES;
-  int32_t expected = (int32_t)(((uint32_t)esp_timer_get_time() - nextT) / SAMPLE_US);
+  int32_t expected = (int32_t)((uint32_t)esp_timer_get_time() - nextT) / (int32_t)SAMPLE_US;
   int32_t d = (int32_t)inFifo - expected;
   if (!firstPkt && (d > DEPTH_TOL || d < -DEPTH_TOL)) {
     st.sync_errors++;

@@ -1,26 +1,26 @@
-// machine_ecg firmware, block 1: MPU-6050 at 1 kHz streamed over the USB serial port.
-// Spec: docs/firmware/FIRMWARE_REQUIREMENTS.md. Later blocks (current, temperature, mic, BLE) plug in beside this one.
+// machine_ecg firmware: MPU-6050 (1 kHz), ICS-43434 mic (16 kHz) and DS18B20 (1 Hz),
+// streamed over BLE only. Spec: docs/firmware/FIRMWARE_REQUIREMENTS.md. Dashboard: tools/dashboard.html.
 //
-// Serial commands (send one character):
+// The USB serial port is silent by default (nothing is printed and no commands are read).
+// For bench debugging, set UART_DEBUG=1 (config.h) to get the old text/binary output back:
 //   S start   X stop   T text (CSV) mode   B binary mode   P print status   ? help
-// Binary mode frame: A5 5A | type u8 | flags u8 | seq u16 | t0_us u32 | n u16 | payload  (little-endian).
-// The A5 5A sync word exists only for UART; the BLE packet will be the same without it.
+// Binary frame: A5 5A | type u8 | flags u8 | seq u16 | t0_us u32 | n u16 | payload  (little-endian).
 #include <Arduino.h>
 #include "config.h"
 #include "imu.h"
 #include "ble.h"
 #include "mic.h"
 #include "temp.h"
-#include "cur.h"
 
-static bool binaryMode = false;
-static bool streaming = false;
-static uint16_t seqImu = 0, seqStat = 0;
+static uint16_t seqImu = 0, seqMic = 0, seqTemp = 0;
+
+#if UART_DEBUG
+static bool binaryMode = USB_STREAM;
+static bool streaming = true;
+static uint16_t seqStat = 0;
 static uint32_t uartDrops = 0;
 static bool uartGap = false;
 static uint32_t lastStat = 0;
-static uint16_t seqMic = 0, seqTemp = 0, seqCur = 0;
-static double curSum = 0; static uint32_t curN = 0; static int curMin = 4095, curMax = 0;
 static double micSumSq = 0; static uint32_t micN = 0; static int micPeak = 0;
 
 static void put16(uint8_t *p, uint16_t v) { p[0] = v; p[1] = v >> 8; }
@@ -59,67 +59,6 @@ static void sendMicBinary(const MicPkt &m, uint16_t seq) {
   if (uartWrite(pkt, sizeof(pkt))) uartGap = false;
 }
 
-// Drains the mic queue: BLE always, UART only in binary mode (text mode prints a level in the STAT line instead).
-static void pumpMic(bool stream) {
-  MicPkt m;
-  while (micGet(m)) {
-    if (!stream) continue;
-    for (int i = 0; i < MIC_PKT_SAMPLES; i++) { micSumSq += (double)m.s[i] * m.s[i]; if (abs(m.s[i]) > micPeak) micPeak = abs(m.s[i]); }
-    micN += MIC_PKT_SAMPLES;
-    bleSendMic(m, seqMic);
-    if (binaryMode) sendMicBinary(m, seqMic);
-    seqMic++;
-  }
-}
-
-static void sendCurBinary(const CurPkt &c, uint16_t seq) {
-  uint8_t pkt[2 + 10 + CUR_PKT_SAMPLES * 2];
-  pkt[0] = 0xA5; pkt[1] = 0x5A;
-  pkt[2] = PKT_CUR; pkt[3] = c.flags | (uartGap ? FLAG_GAP : 0);
-  put16(&pkt[4], seq);
-  put32(&pkt[6], c.t0_us);
-  put16(&pkt[10], CUR_PKT_SAMPLES);
-  uint8_t *p = &pkt[12];
-  for (int i = 0; i < CUR_PKT_SAMPLES; i++) { put16(p, c.s[i]); p += 2; }
-  if (uartWrite(pkt, sizeof(pkt))) uartGap = false;
-}
-
-// Drains the current queue: BLE always, UART only in binary mode (text mode reports mean/min/max in the STAT line).
-static void pumpCur(bool stream) {
-  CurPkt c;
-  while (curGet(c)) {
-    if (!stream) continue;
-    for (int i = 0; i < CUR_PKT_SAMPLES; i++) { curSum += c.s[i]; if (c.s[i] < curMin) curMin = c.s[i]; if (c.s[i] > curMax) curMax = c.s[i]; }
-    curN += CUR_PKT_SAMPLES;
-    bleSendCur(c, seqCur);
-    if (binaryMode) sendCurBinary(c, seqCur);
-    seqCur++;
-  }
-}
-
-// Once per second: DS18B20 (1/16 C) plus MPU-6050 die temperature. UART text mode prints "# TEMP ..." lines.
-static void pumpTemp() {
-  TempReading r;
-  if (!tempGet(r)) return;
-  int16_t die = TEMP_INVALID;
-  if (!imuDieTemp(die)) die = TEMP_INVALID;
-  bleSendTemp(r.t_us, r.flags, r.raw, die, seqTemp);
-  if (binaryMode) {
-    uint8_t pkt[2 + 10 + 4];
-    pkt[0] = 0xA5; pkt[1] = 0x5A; pkt[2] = PKT_TEMP; pkt[3] = r.flags | (uartGap ? FLAG_GAP : 0);
-    put16(&pkt[4], seqTemp); put32(&pkt[6], r.t_us); put16(&pkt[10], 2);
-    put16(&pkt[12], (uint16_t)r.raw); put16(&pkt[14], (uint16_t)die);
-    uartWrite(pkt, sizeof(pkt));
-  } else {
-    char l[96];
-    int n;
-    if (r.raw == TEMP_INVALID) n = snprintf(l, sizeof(l), "# TEMP probe=INVALID (no probe or CRC error, errors=%lu) mpu_die=%.1fC\n", (unsigned long)tempErrors(), die == TEMP_INVALID ? 0.0f : die / 340.0f + 36.53f);
-    else n = snprintf(l, sizeof(l), "# TEMP probe=%.2fC mpu_die=%.1fC\n", r.raw / 16.0f, die == TEMP_INVALID ? 0.0f : die / 340.0f + 36.53f);
-    uartWrite((const uint8_t *)l, n);
-  }
-  seqTemp++;
-}
-
 static void sendImuText(const ImuBlock &b) {
   // t_us is the block start; per-sample time = t_us + i * 1000000 / IMU_RATE_HZ
   static char line[IMU_PKT_SAMPLES * 56 + 8];
@@ -151,20 +90,19 @@ static void sendStatus() {
     uartWrite(pkt, sizeof(pkt));
   } else {
     char l[240];
-    int n = snprintf(l, sizeof(l), "# STAT samples=%lu rate=%.1fHz overflow=%lu uart_drop=%lu sync_err=%lu who=0x%02X mic_pkts=%lu mic_drop=%lu mic_rms=%.0f mic_peak=%d cur_pkts=%lu cur_drop=%lu cur_mean=%.0f cur_min=%d cur_max=%d\n",
+    int n = snprintf(l, sizeof(l), "# STAT samples=%lu rate=%.1fHz overflow=%lu uart_drop=%lu sync_err=%lu who=0x%02X mic_pkts=%lu mic_drop=%lu mic_rms=%.0f mic_peak=%d\n",
                      (unsigned long)s.samples, s.rate_hz, (unsigned long)s.overflows,
                      (unsigned long)uartDrops, (unsigned long)s.sync_errors, s.who_am_i,
-                     (unsigned long)micPackets(), (unsigned long)micDrops(), micN ? sqrt(micSumSq / micN) : 0.0, micPeak,
-                     (unsigned long)curPackets(), (unsigned long)curDrops(), curN ? curSum / curN : 0.0, curN ? curMin : 0, curMax);
-    micSumSq = 0; micN = 0; micPeak = 0; curSum = 0; curN = 0; curMin = 4095; curMax = 0;
+                     (unsigned long)micPackets(), (unsigned long)micDrops(), micN ? sqrt(micSumSq / micN) : 0.0, micPeak);
+    micSumSq = 0; micN = 0; micPeak = 0;
     uartWrite((const uint8_t *)l, n);
   }
 }
 
 static void printHeader() {
-  Serial.printf("# machine_ecg IMU block. MPU-6050 %d Hz, accel +-%d g (%d LSB/g), gyro %.1f LSB/dps, SDA=%d SCL=%d INT=%d\n",
+  Serial.printf("# machine_ecg firmware. MPU-6050 %d Hz, accel +-%d g (%d LSB/g), gyro %.1f LSB/dps, SDA=%d SCL=%d\n",
                 IMU_RATE_HZ, 2 << IMU_ACCEL_FS_SEL, 16384 >> IMU_ACCEL_FS_SEL, 131.0f / (1 << IMU_GYRO_FS_SEL),
-                PIN_I2C_SDA, PIN_I2C_SCL, PIN_MPU_INT);
+                PIN_I2C_SDA, PIN_I2C_SCL);
   Serial.println("# columns: t_us,ax,ay,az,gx,gy,gz (raw counts). Commands: S start, X stop, T text, B binary, P status");
 }
 
@@ -180,49 +118,113 @@ static void handleCommand(char c) {
   }
 }
 
+static void sendTempUart(const TempReading &r, int16_t die) {
+  if (binaryMode) {
+    uint8_t pkt[2 + 10 + 4];
+    pkt[0] = 0xA5; pkt[1] = 0x5A; pkt[2] = PKT_TEMP; pkt[3] = r.flags | (uartGap ? FLAG_GAP : 0);
+    put16(&pkt[4], seqTemp); put32(&pkt[6], r.t_us); put16(&pkt[10], 2);
+    put16(&pkt[12], (uint16_t)r.raw); put16(&pkt[14], (uint16_t)die);
+    uartWrite(pkt, sizeof(pkt));
+  } else {
+    char l[96];
+    float dieC = die == TEMP_INVALID ? 0.0f : die / 340.0f + 36.53f;
+    int n;
+    if (r.raw == TEMP_INVALID) n = snprintf(l, sizeof(l), "# TEMP probe=INVALID (no probe or CRC error, errors=%lu) mpu_die=%.1fC\n", (unsigned long)tempErrors(), dieC);
+    else n = snprintf(l, sizeof(l), "# TEMP probe=%.2fC mpu_die=%.1fC\n", r.raw / 16.0f, dieC);
+    uartWrite((const uint8_t *)l, n);
+  }
+}
+#endif  // UART_DEBUG
+
+// Drains the mic queue to BLE.
+// Sends at most maxPkts packets and returns how many it sent. It must never run until the queue is empty: the mic
+// task produces 143 packets/s, so a BLE link slower than that would keep the loop here and starve the IMU.
+static int pumpMic(int maxPkts) {
+  MicPkt m;
+  int n = 0;
+  while (n < maxPkts && micGet(m)) {
+    n++;
+    bleSendMic(m, seqMic);
+#if UART_DEBUG
+    if (streaming) {
+      for (int i = 0; i < MIC_PKT_SAMPLES; i++) { micSumSq += (double)m.s[i] * m.s[i]; if (abs(m.s[i]) > micPeak) micPeak = abs(m.s[i]); }
+      micN += MIC_PKT_SAMPLES;
+      if (binaryMode) sendMicBinary(m, seqMic);
+    }
+#endif
+    seqMic++;
+  }
+  return n;
+}
+
+// Once per second: DS18B20 (1/16 C) plus MPU-6050 die temperature.
+static void pumpTemp() {
+  TempReading r;
+  if (!tempGet(r)) return;
+  int16_t die = TEMP_INVALID;
+  if (!imuDieTemp(die)) die = TEMP_INVALID;
+  bleSendTemp(r.t_us, r.flags, r.raw, die, seqTemp);
+#if UART_DEBUG
+  sendTempUart(r, die);
+#endif
+  seqTemp++;
+}
+
 void setup() {
+#if UART_DEBUG
   Serial.setTxBufferSize(16384);   // must come before begin(); gives the host time to catch up
   Serial.begin(115200);            // USB CDC ignores the baud rate
   uint32_t t = millis();
   while (!Serial && millis() - t < 3000) delay(10);
-  delay(200);
-  printHeader();
-  if (!imuBegin()) {
+  delay(USB_STREAM ? 4000 : 200);   // recording build: gives the PC time to open the port before the boot messages
+  if (!USB_STREAM) printHeader();
+#endif
+  // A missing IMU is retried every 2 s (nothing is printed unless UART_DEBUG).
+  while (!imuBegin()) {
+#if UART_DEBUG
     Serial.println("# ERROR: MPU-6050 not found on I2C (check SDA/SCL, 3V3, GND, address 0x68). Retrying every 2 s.");
-    while (!imuBegin()) delay(2000);
+#endif
+    delay(2000);
   }
+  bool micOk = micBegin(), tempOk = tempBegin();
+#if UART_DEBUG
   ImuStats s = imuStats();
   Serial.printf("# MPU-6050 found, WHO_AM_I=0x%02X (0x68 expected on a genuine part)\n", s.who_am_i);
-  if (!micBegin()) Serial.println("# ERROR: I2S mic init failed");
-  else Serial.println("# mic: ICS-43434 16 kHz left slot, SCK=16 WS=18 SD=17");
-  if (!tempBegin()) Serial.println("# ERROR: temperature task failed to start");
-  else Serial.println("# temp: DS18B20 on 1-Wire, GPIO9, 1 Hz");
-  if (!curBegin()) Serial.println("# ERROR: ADC continuous init failed");
-  else Serial.println("# current: ACS712 on GPIO10 (ADC1_CH9), 20 kSPS averaged to 4 kSPS");
+  Serial.println(micOk ? "# mic: ICS-43434 16 kHz left slot, SCK=16 WS=18 SD=17" : "# ERROR: I2S mic init failed");
+  Serial.println(tempOk ? "# temp: DS18B20 on 1-Wire, GPIO9, 1 Hz" : "# ERROR: temperature task failed to start");
+#else
+  (void)micOk; (void)tempOk;
+#endif
   bleBegin();
+#if UART_DEBUG
   Serial.println("# BLE advertising as " BLE_DEVICE_NAME);
-  imuStart();
-  streaming = true;
   lastStat = millis();
+#endif
+  imuStart();
 }
 
 void loop() {
+#if UART_DEBUG
   while (Serial.available()) handleCommand((char)Serial.read());
-  pumpMic(streaming);
-  pumpCur(streaming);
-  if (!streaming) { delay(5); return; }
-
+  if (!streaming) { pumpMic(8); delay(5); return; }
+#endif
+  // IMU first and non-blocking (timeout 0), then a bounded slice of mic packets, so neither stream can starve the other.
   ImuBlock b;
-  if (imuReadBlock(b, 25)) {
+  bool gotImu = imuReadBlock(b, 0);
+  if (gotImu) {
     bleSendImu(b, seqImu);
-    if (binaryMode) sendImuBinary(b, seqImu++);
-    else { seqImu++; sendImuText(b); }
+#if UART_DEBUG
+    if (binaryMode) sendImuBinary(b, seqImu); else sendImuText(b);
+#endif
+    seqImu++;
   }
-  pumpMic(true);
-  pumpCur(true);
+  int sentMic = pumpMic(4);
   pumpTemp();
+  if (!gotImu && sentMic == 0) vTaskDelay(1);   // nothing to do right now: yield 1 tick
+#if UART_DEBUG
   if (millis() - lastStat >= 1000) {
     lastStat = millis();
     sendStatus();
   }
+#endif
 }

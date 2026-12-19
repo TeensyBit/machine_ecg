@@ -1,4 +1,4 @@
-// MPU-6050 driver: 1 kHz FIFO capture with per-sample DATA_READY timestamps.
+// MPU-6050 driver: FIFO capture (rate set in config.h) with per-sample DATA_READY timestamps.
 #pragma once
 #include <Arduino.h>
 #include "config.h"

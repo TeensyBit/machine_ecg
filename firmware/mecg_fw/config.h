@@ -2,6 +2,16 @@
 #pragma once
 #include <stdint.h>
 
+// 0 = USB serial is silent, BLE only (default). 1 = bench debug: text/binary streams, STAT lines and S/X/T/B/P commands on UART.
+// USB_STREAM=1 = recording build: binary frames of IMU, mic and temperature on USB serial from boot (no text, no
+// commands needed), read by tools/record_usb.py. It implies UART_DEBUG. Build with -DUSB_STREAM=1; BLE stays idle.
+#ifndef USB_STREAM
+#define USB_STREAM 0
+#endif
+#ifndef UART_DEBUG
+#define UART_DEBUG USB_STREAM
+#endif
+
 // ---- Pins: rev 11 PCB (Glyph pad label Dn = GPIOn, from out/mech-ecg-hardware.net) ----
 // Override with -D on the build line if the IMU is wired differently (e.g. on a breadboard).
 #ifndef PIN_I2C_SDA
@@ -29,9 +39,9 @@
 // ---- IMU (MPU-6050) ----
 #define MPU_ADDR          0x68      // AD0 tied to GND
 #define I2C_HZ            400000    // MPU-6050 maximum
-#define IMU_RATE_HZ       1000      // 8 kHz / (1 + SMPLRT_DIV), DLPF_CFG = 0
-#define IMU_SMPLRT_DIV    7
-#define IMU_DLPF_CFG      0         // accel BW 260 Hz
+#define IMU_RATE_HZ       1000      // 1 kHz / (1 + SMPLRT_DIV) with the DLPF on
+#define IMU_SMPLRT_DIV    0
+#define IMU_DLPF_CFG      1         // accel BW 184 Hz, gyro 188 Hz, 1 kHz output rate
 #define IMU_ACCEL_FS_SEL  1         // 0 = +-2 g, 1 = +-4 g (8192 LSB/g), 2 = +-8 g, 3 = +-16 g
 #define IMU_GYRO_FS_SEL   1         // 0 = +-250, 1 = +-500 dps (65.5 LSB/dps), 2 = +-1000, 3 = +-2000
 #define IMU_SAMPLE_BYTES  12        // accel xyz + gyro xyz, int16 each
@@ -43,14 +53,9 @@
 #define MIC_PKT_SAMPLES   112       // 112 x int16 = 224 B (doc 6.3)
 #define MIC_SETTLE_MS     250       // doc 3.2: discard mic start-up
 
-// ---- Motor current (ACS712 on ISENSE = GPIO10 = ADC1_CH9) ----
-#define CUR_RATE_HZ       4000      // 20 kSPS ADC, averaged 5:1
-#define CUR_PKT_SAMPLES   112       // 112 x uint16 = 224 B (doc 6.3)
-
 // ---- Packet types (doc 6.3) ----
 #define PKT_IMU     1
 #define PKT_MIC     2
-#define PKT_CUR     3      // n = 112 x uint16 raw ADC counts (falls as current rises)
 #define PKT_TEMP    4      // n = 2: DS18B20 (int16, 1/16 C, 0x8000 = invalid) | MPU-6050 die temp (int16 raw)
 #define PKT_STATUS  6
 // flags

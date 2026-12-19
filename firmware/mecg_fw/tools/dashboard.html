@@ -19,11 +19,12 @@
   select{background:var(--card);color:var(--fg);border:1px solid #3a4552;border-radius:6px;padding:6px}
   @media(max-width:800px){.grid{grid-template-columns:1fr}}
 </style></head><body>
-<h1>machine_ecg: IMU (6 axes), microphone, temperature and motor current over BLE</h1>
+<h1>machine_ecg: IMU (6 axes), microphone, and temperature over BLE</h1>
 <div class="bar">
   <button id="btn">Connect</button>
+  <label>LPF <select id="lpf"><option value="0">off</option><option value="50">50 Hz</option><option value="100" selected>100 Hz</option><option value="200">200 Hz</option></select></label>
+  <label>Savitzky-Golay <select id="sg"><option value="0">off</option><option value="7">7 pts</option><option value="15" selected>15 pts</option><option value="31">31 pts</option><option value="63">63 pts</option></select> order 3</label>
   <label>Window <select id="win"><option value="2">2 s</option><option value="5" selected>5 s</option><option value="10">10 s</option></select></label>
-  <button id="zero" title="Click with the motor OFF: stores the current reading as 0 A">Set zero (motor off)</button>
   <span id="status">Not connected. Needs Chrome or Edge.</span>
 </div>
 <div class="stats">
@@ -31,17 +32,15 @@
   <span>|a| <b id="vm">–</b> g</span>
   <span>Mic rate <b id="mr">–</b> Hz</span><span>Mic lost <b id="mg">0</b> of <b id="mp">0</b></span>
   <span>Probe <b id="tp">&ndash;</b> &deg;C</span><span>MPU die <b id="td">&ndash;</b> &deg;C</span>
-  <span>Current rate <b id="cr">&ndash;</b> Hz</span><span>Current lost <b id="cg">0</b> of <b id="cp">0</b></span>
   <span>Lost packets <b id="vg">0</b> of <b id="vp">0</b></span>
 </div>
 <div class="grid" id="grid"></div>
 <div class="grid" style="margin-top:10px">
   <div class="plot"><div class="hd"><span class="nm" style="color:#4dd0e1">Mic waveform <small style="color:var(--mut)">(DC removed, last 200 ms)</small></span><span class="val" id="mlvl" style="color:#4dd0e1">–</span></div><canvas id="mwav"></canvas></div>
   <div class="plot"><div class="hd"><span class="nm" style="color:#ffd54f">Mic spectrum <small style="color:var(--mut)">(FFT 2048, Hann, normalized to peak = 1)</small></span><span class="val" id="mpk" style="color:#ffd54f">–</span></div><canvas id="mfft"></canvas></div>
-  <div class="plot" style="grid-column:1/-1"><div class="hd"><span class="nm" style="color:#ff8a65">Motor current <small style="color:var(--mut)">(ACS712, 4 kSPS, last 0.5 s; the raw reading FALLS as current rises; amps are approximate: 185 mV/A, ADC 12 dB)</small></span><span class="val" id="clvl" style="color:#ff8a65">&ndash;</span></div><canvas id="ccur"></canvas></div>
 </div>
 <script>
-const SVC='6e400001-b5a3-f393-e0a9-e50e24dcca9e', CHR='6e400002-b5a3-f393-e0a9-e50e24dcca9e', MCHR='6e400003-b5a3-f393-e0a9-e50e24dcca9e', TCHR='6e400004-b5a3-f393-e0a9-e50e24dcca9e', CCHR='6e400005-b5a3-f393-e0a9-e50e24dcca9e';
+const SVC='6e400001-b5a3-f393-e0a9-e50e24dcca9e', CHR='6e400002-b5a3-f393-e0a9-e50e24dcca9e', MCHR='6e400003-b5a3-f393-e0a9-e50e24dcca9e', TCHR='6e400004-b5a3-f393-e0a9-e50e24dcca9e';
 const FS=1000, MAXN=FS*10, HDR=10;
 // scales must match config.h: accel +-4 g (8192 LSB/g), gyro +-500 dps (65.5 LSB/dps)
 const AX=[
@@ -51,6 +50,23 @@ const AX=[
 // data index in packet: ax,ay,az,gx,gy,gz = 0..5 ; display order is X/gX, Y/gY, Z/gZ
 const IDX=[0,3,1,4,2,5];
 const buf=AX.map(()=>new Float32Array(MAXN));
+// ---- display filters: LPF (2nd-order Butterworth biquad, applied as samples arrive), then Savitzky-Golay (cubic, applied at draw) ----
+let bq={b0:1,b1:0,b2:0,a1:0,a2:0}, bqOn=false; const bqs=AX.map(()=>({x1:0,x2:0,y1:0,y2:0,init:false}));
+function setLpf(){const fc=+$('lpf').value; bqOn=fc>0; bqs.forEach(s=>s.init=false);
+  if(!bqOn)return; const w=Math.tan(Math.PI*fc/FS),k=Math.SQRT2,n=1/(1+k*w+w*w);
+  bq={b0:w*w*n,b1:2*w*w*n,b2:w*w*n,a1:2*(w*w-1)*n,a2:(1-k*w+w*w)*n};}
+function lpf(k,x){if(!bqOn)return x;const s=bqs[k];
+  if(!s.init){s.x1=s.x2=s.y1=s.y2=x;s.init=true;return x;}
+  const y=bq.b0*x+bq.b1*s.x1+bq.b2*s.x2-bq.a1*s.y1-bq.a2*s.y2; s.x2=s.x1;s.x1=x;s.y2=s.y1;s.y1=y;return y;}
+// SG smoothing coefficients for a symmetric window of m points, polynomial order p (least squares, solved by Gaussian elimination)
+function sgCoef(m,p){const h=(m-1)/2,A=[];
+  for(let i=0;i<=p;i++){A.push([]);for(let j=0;j<=p;j++){let s=0;for(let t=-h;t<=h;t++)s+=Math.pow(t,i+j);A[i].push(s);}A[i].push(i==0?1:0);}
+  for(let c=0;c<=p;c++){let r=c;for(let i=c+1;i<=p;i++)if(Math.abs(A[i][c])>Math.abs(A[r][c]))r=i;[A[c],A[r]]=[A[r],A[c]];
+    for(let i=0;i<=p;i++)if(i!=c){const f=A[i][c]/A[c][c];for(let j=c;j<=p+1;j++)A[i][j]-=f*A[c][j];}}
+  const a0=A.map((r,i)=>r[p+1]/r[i]); // first row of (M^T M)^-1 applied to e0
+  const out=[];for(let t=-h;t<=h;t++){let s=0;for(let i=0;i<=p;i++)s+=a0[i]*Math.pow(t,i);out.push(s);}return out;}
+let sgW=15,sgC=null;
+function setSg(){sgW=+$('sg').value;sgC=sgW?sgCoef(sgW,3):null;}
 let head=0,count=0,lastSeq=-1,lost=0,pkts=0,samplesWin=0,tWin=performance.now(),device=null;
 const $=id=>document.getElementById(id);
 const plots=AX.map((a,i)=>{
@@ -127,46 +143,13 @@ function onTemp(ev){
   $('tp').textContent=ds===-32768?'no probe':(ds/16).toFixed(2);
   $('td').textContent=(die/340+36.53).toFixed(1);
 }
-// ---- motor current: 4 kSPS uint16 raw counts (ESP32-S3 ADC1, 12 dB). The reading FALLS as current rises. ----
-const CFS=4000, CN=CFS*2, MVLSB=3100/4095, MVA=185;
-const cbuf=new Float32Array(CN); let chead=0,ccount=0,clast=-1,clost=0,cpk=0,csWin=0,ctWin=performance.now(),czero=null,cmean=2048;
-function onCur(ev){
-  const d=ev.target.value, n=d.getUint16(8,true), seq=d.getUint16(2,true);
-  if(clast>=0){const gap=(seq-clast-1)&0xffff; if(gap&&gap<1000) clost+=gap;}
-  clast=seq; cpk++;
-  for(let i=0;i<n;i++){cbuf[chead]=d.getUint16(HDR+i*2,true); chead=(chead+1)%CN; if(ccount<CN)ccount++;}
-  csWin+=n;
-}
-function drawCur(){
-  const [c,W,H,dpr]=setup($('ccur'));
-  const n=Math.min(ccount,CFS/2|0);
-  if(n>10){
-    let lo=1e9,hi=-1e9,sum=0;
-    for(let i=0;i<n;i++){const v=cbuf[(chead-1-i+CN)%CN];if(v<lo)lo=v;if(v>hi)hi=v;sum+=v;}
-    cmean=sum/n; if(hi-lo<20){const m=(hi+lo)/2;lo=m-10;hi=m+10;}
-    const mg=(hi-lo)*0.1;lo-=mg;hi+=mg;
-    const y=v=>H-(v-lo)/(hi-lo)*H, step=niceStep((hi-lo)/4);
-    c.strokeStyle='#2a3441';c.fillStyle='#8b98a5';c.lineWidth=1;
-    for(let g=Math.ceil(lo/step)*step;g<=hi;g+=step){c.beginPath();c.moveTo(0,y(g));c.lineTo(W,y(g));c.stroke();c.fillText(g.toFixed(0)+' counts',4,y(g)-3);}
-    c.strokeStyle='#ff8a65';c.lineWidth=1.2*dpr;c.beginPath();
-    const px=Math.max(1,Math.floor(n/(W/2)));
-    for(let i=0;i<n;i+=px){const x=W*i/(CFS/2)+W-W*n/(CFS/2),v=cbuf[(chead-n+i+CN)%CN];i?c.lineTo(x,y(v)):c.moveTo(x,y(v));}
-    c.stroke();
-    const zc=czero===null?null:czero;
-    const amps=zc===null?null:(zc-cmean)*MVLSB/MVA;
-    $('clvl').textContent=Math.round(cmean)+' counts'+(amps===null?'':'  ('+amps.toFixed(2)+' A)');
-  }
-  $('cg').textContent=clost;$('cp').textContent=cpk;
-  const now=performance.now();
-  if(now-ctWin>=1000){$('cr').textContent=Math.round(csWin*1000/(now-ctWin));csWin=0;ctWin=now;}
-}
 function onPacket(ev){
   const d=ev.target.value, n=d.getUint16(8,true), seq=d.getUint16(2,true);
   if(lastSeq>=0){const gap=(seq-lastSeq-1)&0xffff; if(gap&&gap<1000) lost+=gap;}
   lastSeq=seq; pkts++;
   for(let i=0;i<n;i++){
     const o=HDR+i*12;
-    for(let k=0;k<6;k++) buf[k][head]=d.getInt16(o+2*IDX[k],true)/AX[k].s;
+    for(let k=0;k<6;k++) buf[k][head]=lpf(k,d.getInt16(o+2*IDX[k],true)/AX[k].s);
     head=(head+1)%MAXN; if(count<MAXN)count++;
   }
   samplesWin+=n;
@@ -189,17 +172,13 @@ async function connect(){
     try{const tch=await (await srv.getPrimaryService(SVC)).getCharacteristic(TCHR);
       tch.addEventListener('characteristicvaluechanged',onTemp);await tch.startNotifications();
     }catch(e){$('tp').textContent='n/a (reflash)';}
-    try{const cch=await (await srv.getPrimaryService(SVC)).getCharacteristic(CCHR);
-      clast=-1;clost=0;cpk=0;
-      cch.addEventListener('characteristicvaluechanged',onCur);await cch.startNotifications();
-    }catch(e){$('cr').textContent='n/a (reflash)';}
     $('status').textContent='Streaming from '+device.name;
     $('btn').textContent='Disconnect';
   }catch(e){$('status').textContent='Error: '+e.message;}
 }
-$('zero').onclick=()=>{czero=cmean;};
 $('btn').onclick=()=>{ if(device&&device.gatt.connected){device.gatt.disconnect();} else connect(); };
 
+$('lpf').onchange=setLpf;$('sg').onchange=setSg;setLpf();setSg();
 function niceStep(s){const p=Math.pow(10,Math.floor(Math.log10(s))),f=s/p;return(f<1.5?1:f<3.5?2:f<7.5?5:10)*p;}
 function drawPlot(k){
   const {cv,val}=plots[k],ctx=cv.getContext('2d'),a=AX[k];
@@ -217,14 +196,17 @@ function drawPlot(k){
   for(let g=Math.ceil(lo/step)*step;g<=hi;g+=step){ctx.beginPath();ctx.moveTo(0,y(g));ctx.lineTo(W,y(g));ctx.stroke();ctx.fillText(g.toFixed(step<1?2:0)+' '+a.u,4,y(g)-3);}
   ctx.strokeStyle=a.c;ctx.lineWidth=1.5*dpr;ctx.beginPath();
   const px=Math.max(1,Math.floor(n/(W/2))), x0=W-n/(winS*FS)*W;
-  for(let i=0;i<n;i+=px){const x=i/(winS*FS)*W+x0,v=b[(head-n+i+MAXN)%MAXN];i?ctx.lineTo(x,y(v)):ctx.moveTo(x,y(v));}
+  const sg=sgC&&n>sgW?sgC:null,hw=(sgW-1)>>1;
+  for(let i=0;i<n;i+=px){const x=i/(winS*FS)*W+x0;let v;
+    if(sg){const c=Math.min(Math.max(i,hw),n-1-hw);v=0;for(let t=0;t<sgW;t++)v+=sg[t]*b[(head-n+c-hw+t+MAXN)%MAXN];}
+    else v=b[(head-n+i+MAXN)%MAXN];
+    i?ctx.lineTo(x,y(v)):ctx.moveTo(x,y(v));}
   ctx.stroke();
   if(count) val.textContent=b[(head-1+MAXN)%MAXN].toFixed(a.u==='g'?3:1)+' '+a.u;
 }
 function frame(){
   for(let k=0;k<6;k++)drawPlot(k);
   drawMic();
-  drawCur();
   if(count){const l=(head-1+MAXN)%MAXN;$('vm').textContent=Math.hypot(buf[0][l],buf[2][l],buf[4][l]).toFixed(3);}
   $('vg').textContent=lost;$('vp').textContent=pkts;
   const now=performance.now();

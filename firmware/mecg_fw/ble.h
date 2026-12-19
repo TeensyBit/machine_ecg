@@ -3,14 +3,12 @@
 #include <stdint.h>
 #include "imu.h"
 #include "mic.h"
-#include "cur.h"
 
 #define BLE_DEVICE_NAME   "MECG-IMU"
 #define BLE_SERVICE_UUID  "6e400001-b5a3-f393-e0a9-e50e24dcca9e"
 #define BLE_IMU_CHAR_UUID "6e400002-b5a3-f393-e0a9-e50e24dcca9e"
 #define BLE_MIC_CHAR_UUID "6e400003-b5a3-f393-e0a9-e50e24dcca9e"
 #define BLE_TEMP_CHAR_UUID "6e400004-b5a3-f393-e0a9-e50e24dcca9e"
-#define BLE_CUR_CHAR_UUID "6e400005-b5a3-f393-e0a9-e50e24dcca9e"
 
 // IMU notification payload (little-endian):
 //   type u8 (=1) | flags u8 | seq u16 | t0_us u32 | n u16 | n x { ax, ay, az, gx, gy, gz : i16 each }   (raw counts)
@@ -24,6 +22,7 @@ void bleBegin();
 bool bleConnected();
 void bleSendImu(const ImuBlock &b, uint16_t seq);   // no-op when nobody is connected
 void bleSendMic(const MicPkt &m, uint16_t seq);
-void bleSendCur(const CurPkt &c, uint16_t seq);
 void bleSendTemp(uint32_t t0_us, uint8_t flags, int16_t ds, int16_t die, uint16_t seq);
 uint32_t bleSent();
+uint32_t bleRetries();   // notifications that failed at first (host buffers full) and were retried
+uint32_t bleDrops();     // notifications given up on after 12 retries
