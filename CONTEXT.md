@@ -80,14 +80,22 @@ USB-C plug clearing D1 / the wire pads; LiPo plug fit on the Glyph; GY-521 on 3V
   plots.py produce images/sim_*. The sim still models a table fan and mentions BUILD_PLAN (deleted; in git history).
 - ACS712 on IO2 (ADC1): use 12 dB attenuation; zero-current reading = VCC/2 (calibrate at motor off), reading
   falls as current rises.
-- Firmware block 1 (IMU + BLE) DONE and bench-tested 18 Dec 2026, branch `firmware`, folder firmware/mecg_fw (Arduino sketch).
+- Firmware state (19 Dec 2026), branch `firmware` (last commit b50ea84), folder firmware/mecg_fw (Arduino sketch).
   Build: Arduino CLI, FQBN esp32:esp32:esp32s3:CDCOnBoot=cdc,USBMode=hwcdc, core 3.3.12; Glyph is on COM4 (native USB).
-  MPU-6050 at 1 kHz via FIFO polling, NO interrupt: timestamps = start + k x 1 ms. Measured 1000.0 Hz, 0 overflow, 0 sync_err.
-  Streams over USB serial (S/X/T/B/P/? commands) and BLE (device MECG-IMU, accel xyz, 18 samples/packet).
-  Dashboard: firmware/mecg_fw/tools/dashboard.html (Chrome/Edge Web Bluetooth). BLE link and dashboard NOT yet verified end to end.
-  Open: a -373 ms timestamp jump seen once just after reset; binary UART mode untested; imu_reader.py not written.
-  Next blocks: current (ISENSE), temperature (1-Wire), mic (I2S), then the full BLE packet set from docs/firmware/FIRMWARE_REQUIREMENTS.md.
-
+  Rev 11 pins: SCL 13, SDA 14, I2S SCK 16 / SD 17 / WS 18, DS18B20 on GPIO9 (4.7k pull-up). MPU INT unused (no interrupt).
+  Streams: IMU 6-axis at 1 kHz (DLPF 184 Hz, FIFO polling, forward-calculated timestamps, 18 samples/packet = 18 ms),
+  mic ICS-43434 16 kHz (112 samples/packet), DS18B20 + MPU die temp 1 Hz. CURRENT SENSOR REMOVED from firmware (cur.h/cur.cpp gone).
+  Two builds: (1) BLE (device MECG-IMU, dashboard.html, Web Bluetooth) - Windows picks a ~30-50 ms conn interval, so the
+  mic (32 kB/s) drops data over BLE; (2) USB_STREAM build (-DUSB_STREAM=1, binary A5 5A frames over USB serial, no drops)
+  with tools/record_usb.py (labelled .npz recorder for ML) and tools/dashboard_usb.html (Web Serial). The Glyph currently
+  runs the USB build. GOTCHA: pass the flag as --build-property "compiler.cpp.extra_flags=-DUSB_STREAM=1"; build.extra_flags
+  replaces the board defaults (USB CDC on boot) and silences USB serial.
+  Fixed: "IMU stops after a few samples" = unbounded pumpMic() starved the IMU read; loop now reads IMU first and sends at most 4 mic packets.
+  Dashboards apply a display-only LPF (Butterworth, default 100 Hz) then a Savitzky-Golay filter (cubic, default 15 pts); recordings stay raw.
+  Open: 1 kHz stream and the BLE build not yet verified on the dashboard; mic shows a large DC offset (RMS ~3100 in a quiet room,
+  check wiring); -373 ms timestamp jump seen once (underflow fixed in imuReadBlock, unverified); mic_test/ still uses rev 9 pins;
+  FIRMWARE_REQUIREMENTS.md still lists the current stream and a different IMU rate.
+  ML PoC (motor with and without a wheel, then the 3D-printed gears) is planned, not started.
 
 ## 3D enclosure, v4 (17 Dec 2026, current)
 Folder `3d-case/enclosure/` (untracked, not committed). Sliding-case design, now an OPEN FRAME on the rev 9 board.
